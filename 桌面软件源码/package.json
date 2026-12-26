@@ -8,10 +8,61 @@
   "author": "DYX",
   "license": "MIT",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist:installer": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "@electron/packager": "^18.3.6",
-    "electron": "45.8.2"
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dyx.zkworkstation",
+    "productName": "Deng-Yx Workstation",
+    "copyright": "Copyright © 2026 DYX",
+    "asar": false,
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "server.js",
+      "package.json",
+      "web/**/*",
+      "!**/做题记录*",
+      "!**/dev.log",
+      "!**/dev.err"
+    ],
+    "win": {
+      "icon": "build/app.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Deng-Yx Workstation",
+      "uninstallDisplayName": "Deng-Yx Workstation ${version}",
+      "installerIcon": "build/app.ico",
+      "uninstallerIcon": "build/app.ico",
+      "installerHeaderIcon": "build/app.ico",
+      "artifactName": "Deng-Yx-Workstation-${version}-Setup.${ext}",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "menuCategory": false,
+      "language": "2052"
+    }
   }
 }
