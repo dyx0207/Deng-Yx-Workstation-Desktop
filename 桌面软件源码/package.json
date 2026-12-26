@@ -1,0 +1,17 @@
+{
+  "name": "deng-yx-workstation",
+  "productName": "Deng-Yx Workstation",
+  "version": "1.0.7",
+  "description": "Deng-Yx Workstation · 中考冲刺工作台桌面版",
+  "main": "main.js",
+  "private": true,
+  "author": "DYX",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "45.8.2"
+  }
+}
