@@ -8,7 +8,18 @@
 - 技术栈：Electron 45.8.2 + 内置 Node 本地服务（127.0.0.1:5178）
 - 软件体积：约 371 MB（含 Electron 运行时）
 
-## 怎么用（推荐）
+## 怎么用
+
+### 方式一：安装包（推荐）
+
+1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.0.7-Setup.exe`（117.6 MB）
+2. 双击它，安装向导会立即开始：可选安装目录（想装 D 盘就在这一步点「浏览」）
+3. 装完自动在桌面和开始菜单建好快捷方式，可以直接勾选「运行 Deng-Yx Workstation」
+4. 要卸载：设置 → 应用 → Deng-Yx Workstation → 卸载，或用安装目录里的 `Uninstall Deng-Yx Workstation.exe`
+
+安装版默认装到当前用户目录（`%LOCALAPPDATA%\Programs\Deng-Yx Workstation`），不需要管理员权限；做题记录写在安装目录里。卸载不会删除做题记录。
+
+### 方式二：绿色版
 
 1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.0.7-win64.zip`
 2. 解压到任意目录（例如 `D:\中考冲刺工作台`）
@@ -35,18 +46,21 @@
 | `做题记录（已清零）/` | 0 条记录的 `做题记录.txt` 与 `做题记录_备份.json` |
 | `快捷方式/` | 桌面快捷方式 `Deng-Yx Workstation.lnk` |
 
-完整的可运行软件（含 exe 与 Electron 运行时）体积 371 MB，超过 GitHub 单文件 100 MB 的限制，因此放在 **Releases** 里，不进 git 历史。
+完整的可运行软件体积 371 MB，超过 GitHub 单文件 100 MB 的限制，因此放在 **Releases** 里，不进 git 历史：安装包 `Setup.exe`（117.6 MB）与绿色版 `win64.zip`（157.1 MB）。
 
 ## 自己构建
 
 ```bat
 cd 桌面软件源码
 npm install
+:: 绿色版
 npx @electron/packager . "Deng-Yx Workstation" --platform=win32 --arch=x64 --out=dist ^
   --overwrite --no-asar --prune=true --icon=图标\app.ico --app-version=1.0.7
+:: 安装包
+npm run dist:installer
 ```
 
-打包完成后把 `dist\Deng-Yx Workstation-win32-x64` 整个目录复制到目标位置即可运行。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
+安装包用 electron-builder（NSIS）生成，产物在 `dist-installer\Deng-Yx-Workstation-1.0.7-Setup.exe`；构建配置写在 `package.json` 的 `build` 字段里。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
 
 ## 说明
 
