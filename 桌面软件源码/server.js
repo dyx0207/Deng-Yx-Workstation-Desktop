@@ -143,12 +143,67 @@ function send(res, code, ctype, body, extra) {
   res.end(buf);
 }
 
+/* ==================== 静态资源：启动时整体读进内存 + 强校验缓存 ====================
+ * 为什么这么做：
+ *   ① 原来每个请求都 fs.readFileSync 全量读盘（专项页单文件最大 6MB），同步 IO 跑在
+ *      Electron 主进程里，会把窗口消息循环一起挡住，点专项时界面直接卡住；
+ *   ② 原来响应头写死了 Cache-Control: no-store，浏览器一个字节都不缓存，
+ *      每次切专项都要把 6MB 题库脚本重新下载、重新解析一遍。
+ * 现在：页面文件在服务启动时一次性读进内存（web 目录总共约 12MB），请求直接内存发送；
+ *      响应带 ETag + Cache-Control: no-cache，浏览器可以留副本、每次只做 304 校验，
+ *      大文件不再重复传输、也不重复解析。
+ */
+const fsp = fs.promises;
+const STATIC_CACHE_CONTROL = "no-cache";
+
+function etagOf(stat) {
+  return '"' + Math.round(stat.mtimeMs).toString(36) + "-" + stat.size.toString(36) + '"';
+}
+
+function ctypeOf(file) {
+  return MIME[path.extname(file).toLowerCase()] || "application/octet-stream";
+}
+
+/* 把 web 目录里所有文件读进内存，返回 relPath -> { buf, ctype, etag } */
+function preloadStatic(webDir) {
+  const cache = new Map();
+  const rootAbs = path.resolve(webDir);
+  const walk = (dir, prefix) => {
+    let names = [];
+    try { names = fs.readdirSync(dir); } catch (e) { return; }
+    for (const n of names) {
+      const abs = path.join(dir, n);
+      const rel = prefix ? prefix + "/" + n : n;
+      let st = null;
+      try { st = fs.statSync(abs); } catch (e) { continue; }
+      if (st.isDirectory()) { walk(abs, rel); continue; }
+      if (!st.isFile()) continue;
+      try {
+        cache.set(rel, { buf: fs.readFileSync(abs), ctype: ctypeOf(abs), etag: etagOf(st) });
+      } catch (e) { /* 读不到就留给请求时按需加载 */ }
+    }
+  };
+  walk(rootAbs, "");
+  return cache;
+}
+
 function createServer(opts) {
   const webDir = opts.webDir;
   const dataDir = opts.dataDir;
   const port = opts.port;
 
+  const staticCache = preloadStatic(webDir);
+
   return http.createServer((req, res) => {
+    handleRequest(req, res).catch(() => {
+      try {
+        if (!res.headersSent) send(res, 500, "text/plain; charset=utf-8", "500");
+        else res.end();
+      } catch (e2) {}
+    });
+  });
+
+  async function handleRequest(req, res) {
     try {
       if (req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); res.end(); return; }
 
@@ -200,28 +255,48 @@ function createServer(opts) {
 
       if (req.method !== "GET" && req.method !== "HEAD") { send(res, 405, "text/plain; charset=utf-8", "405"); return; }
 
-      let rel = pathname === "/" || pathname === "" ? "/index.html" : pathname;
-      rel = rel.replace(/^\/+/, "");
+      let rel = pathname === "/" || pathname === "" ? "index.html" : pathname.replace(/^\/+/, "");
       const rootAbs = path.resolve(webDir);
       const full = path.resolve(rootAbs, rel);
       if (full !== rootAbs && !full.startsWith(rootAbs + path.sep)) { send(res, 403, "text/plain; charset=utf-8", "403"); return; }
-      let stat = null;
-      try { stat = fs.statSync(full); } catch (e) { stat = null; }
-      if (!stat || !stat.isFile()) {
-        // 目录请求退回首页
-        const idx = path.join(rootAbs, "index.html");
-        if (fs.existsSync(idx)) { send(res, 200, MIME[".html"], fs.readFileSync(idx)); return; }
-        send(res, 404, "text/plain; charset=utf-8", "404 Not Found: " + rel);
+
+      let ent = staticCache.get(rel);
+      if (!ent) {
+        /* 预载之后才出现的文件（正常情况下不会发生）按需异步补进缓存 */
+        let st = null;
+        try { st = await fsp.stat(full); } catch (e) { st = null; }
+        if (st && st.isFile()) {
+          try {
+            ent = { buf: await fsp.readFile(full), ctype: ctypeOf(full), etag: etagOf(st) };
+            staticCache.set(rel, ent);
+          } catch (e) { ent = null; }
+        }
+        if (!ent) {
+          /* 目录请求（含未知路径）退回首页 */
+          ent = staticCache.get("index.html") || null;
+          if (!ent) { send(res, 404, "text/plain; charset=utf-8", "404 Not Found: " + rel); return; }
+        }
+      }
+
+      const inm = req.headers["if-none-match"];
+      if (inm && (inm === ent.etag || inm === "W/" + ent.etag)) {
+        res.writeHead(304, { "ETag": ent.etag, "Cache-Control": STATIC_CACHE_CONTROL, "Access-Control-Allow-Origin": "*" });
+        res.end();
         return;
       }
-      const ctype = MIME[path.extname(full).toLowerCase()] || "application/octet-stream";
-      const bytes = fs.readFileSync(full);
-      if (req.method === "HEAD") { send(res, 200, ctype, Buffer.alloc(0), { "Content-Length": bytes.length }); return; }
-      send(res, 200, ctype, bytes);
+
+      if (req.method === "HEAD") {
+        send(res, 200, ent.ctype, Buffer.alloc(0), { "Content-Length": ent.buf.length, "ETag": ent.etag, "Cache-Control": STATIC_CACHE_CONTROL });
+        return;
+      }
+      send(res, 200, ent.ctype, ent.buf, { "ETag": ent.etag, "Cache-Control": STATIC_CACHE_CONTROL });
     } catch (e) {
-      try { send(res, 500, "text/plain; charset=utf-8", "500"); } catch (e2) {}
+      try {
+        if (!res.headersSent) send(res, 500, "text/plain; charset=utf-8", "500");
+        else res.end();
+      } catch (e2) {}
     }
-  });
+  }
 }
 
 function startServer(opts) {
