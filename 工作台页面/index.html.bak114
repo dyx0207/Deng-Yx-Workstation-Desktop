@@ -1,0 +1,3320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deng-Yx Workstation · 五科专项刷题工作台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F54EB'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff' font-family='SimSun,serif'%3E冲%3C/text%3E%3C/svg%3E">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    background: #F5F6F8;
+    color: #1F2329;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input { font-family: inherit; }
+
+  .app { display: flex; height: 100vh; }
+
+  /* ===== 打开时从左栏开始的铺开动画 ===== */
+  @keyframes sideIn {
+    from { opacity: 0; transform: translateX(-42px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes unfoldX {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  .sidebar {
+    animation: sideIn .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .main {
+    animation: unfoldX .7s .18s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar, .main { animation: none; }
+  }
+
+  /* ===== 左侧栏 ===== */
+  .sidebar {
+    width: 248px;
+    flex: 0 0 248px;
+    background: #FFFFFF;
+    border-right: 1px solid #E8EAED;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px 14px;
+    z-index: 5;
+  }
+
+  /* ===== 左栏聚光追踪：一层柔和光斑跟着光标走，进入才亮，离开淡出 ===== */
+  @property --zk-mx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  @property --zk-my { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  .sidebar { position: relative; }
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(210px circle at var(--zk-mx, 50%) var(--zk-my, 42%),
+                rgba(47, 84, 235, .24) 0%,
+                rgba(47, 84, 235, .13) 20%,
+                rgba(47, 84, 235, .05) 45%,
+                rgba(47, 84, 235, 0) 72%);
+    transition: opacity .38s ease, --zk-mx .17s ease-out, --zk-my .17s ease-out;
+  }
+  .sidebar.zk-spot-on::before { opacity: 1; }
+  .sidebar > * { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar::before { display: none; }
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 8px 16px;
+    border-bottom: 1px solid #F0F1F3;
+    margin-bottom: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-logo {
+    width: 38px; height: 38px;
+    flex: 0 0 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2F54EB 0%, #6B8CFF 100%);
+    color: #fff;
+    font-size: 21px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(47,84,235,.28);
+    transition: transform .25s ease;
+  }
+  .brand:hover .brand-logo { transform: rotate(-8deg) scale(1.08); }
+  .brand-text h1 { font-size: 15px; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
+  .brand-text p { font-size: 11px; color: #9AA0A6; margin-top: 2px; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 7px 12px;
+    border: none; background: transparent;
+    border-radius: 8px;
+    font-size: 15px; font-weight: 700;
+    color: #1F2329;
+    text-align: left;
+    transition: background .15s ease, color .15s ease, transform .15s ease;
+  }
+  .nav-item:hover { background: #F2F3F5; transform: translateX(2px); }
+  .nav-item.active { background: #EEF2FF; color: #2F54EB; transform: translateX(2px); }
+  .nav-item .nav-ico {
+    width: 30px; height: 30px; flex: 0 0 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 800;
+    color: #fff;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .nav-item:hover .nav-ico { transform: scale(1.12); }
+  .nav-item.active .nav-ico { box-shadow: 0 3px 8px rgba(31,41,55,.18); }
+  .nav-item .nav-ico.math { background: linear-gradient(135deg,#2563EB,#60A5FA); }
+  .nav-item .nav-ico.chinese { background: linear-gradient(135deg,#D97706,#FBBF24); }
+  .nav-item .nav-ico.english { background: linear-gradient(135deg,#059669,#34D399); }
+  .nav-item .nav-ico.physics { background: linear-gradient(135deg,#1F4580,#3E7CA8); }
+  .nav-item .nav-ico.chemistry { background: linear-gradient(135deg,#6D28D9,#A78BFA); }
+
+  /* ===== 「专项」分组：灰色高亮字体，点开展开五科 ===== */
+  .nav-group {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 7px 12px;
+    border: none; background: transparent;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 800; letter-spacing: 1px;
+    color: #8A93A6;
+    text-align: left; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-group:hover { background: #F2F3F5; color: #5A6478; }
+  .nav-group.open { background: #EFF1F4; color: #4B5563; }
+  .nav-group .nav-group-ico {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: #EDEFF2; color: #8A93A6;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-group:hover .nav-group-ico, .nav-group.open .nav-group-ico { background: #E1E5EA; color: #5A6478; }
+  .nav-group .nav-group-caret {
+    margin-left: auto; flex: 0 0 auto;
+    color: #A0A7B2;
+    transform: rotate(0deg);
+    transition: transform .22s ease;
+  }
+  .nav-group.open .nav-group-caret { transform: rotate(90deg); }
+  .nav-sub {
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: 0; opacity: 0; overflow: hidden;
+    margin-left: 10px; padding-left: 8px;
+    border-left: 1px dashed transparent;
+    transition: max-height .26s cubic-bezier(.4,0,.2,1), opacity .2s ease, margin-top .2s ease, border-color .2s ease;
+  }
+  .nav-sub.open { max-height: 320px; opacity: 1; margin-top: 2px; border-left-color: #E5E7EB; }
+
+  /* ===== 记录文件状态 ===== */
+.rec-file { margin: 6px 0 2px; font-size: 11px; line-height: 1.5; color: #8a90a2; word-break: break-all; }
+.rec-file.ok { color: #1f8f5f; }
+.rec-file.bad { color: #c0563a; }
+/* ===== 操作记录 ===== */
+  .records {
+    flex: 1;
+    display: flex; flex-direction: column;
+    margin-top: 16px;
+    border-top: 1px solid #F0F1F3;
+    padding-top: 14px;
+    min-height: 0;
+  }
+  .records-head {
+    font-size: 13px; font-weight: 700;
+    color: #1F2329;
+    padding: 0 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .records-head svg { color: #9AA0A6; }
+  .rec-export-btn {
+    margin-left: auto;
+    border: 1px solid #E3E5E8;
+    background: #FFFFFF;
+    color: #4B5563;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: all .15s ease;
+  }
+  .rec-export-btn:hover { background: #F1F2F4; color: #1F2329; }
+  .rec-export-btn + .rec-export-btn { margin-left: 0; }
+  /* 备份提醒：只在距上次导出过久（或从未导出）时出现，平时不占位 */
+  .rec-hint {
+    margin: 8px 8px 0;
+    padding: 6px 10px;
+    background: #FFF7E6;
+    border: 1px solid #FFE0A3;
+    border-radius: 8px;
+    color: #AD6800;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .rec-hint[hidden] { display: none; }
+  .rec-hint b { font-weight: 700; }
+  .records-who {
+    display: flex; align-items: center; gap: 8px;
+    margin: 10px 8px 8px;
+    padding: 6px 10px;
+    background: #F7F8FA;
+    border-radius: 8px;
+  }
+  .records-who span { font-size: 12px; color: #6B7280; flex: 0 0 auto; }
+  .records-who input {
+    flex: 1;
+    border: none; background: transparent;
+    font-size: 13px; font-weight: 600; color: #1F2329;
+    outline: none;
+  }
+  .records-who input:focus { color: #2F54EB; }
+  .record-list {
+    flex: 1; overflow-y: auto;
+    list-style: none;
+    padding: 0 4px;
+    min-height: 0;
+  }
+  .record-list::-webkit-scrollbar { width: 6px; }
+  .record-list::-webkit-scrollbar-thumb { background: #E0E2E6; border-radius: 3px; }
+  .rec-item {
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 9px 8px;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .rec-line { font-size: 12.5px; line-height: 1.5; color: #3D4248; }
+  .rec-line b { font-weight: 700; color: #1F2329; }
+  .rec-line .sub { color: #2F54EB; font-weight: 700; }
+  .rec-line .type { color: #C77414; font-weight: 700; }
+  .rec-line .cnt { color: #2F855A; font-weight: 700; }
+  .rec-time { font-size: 11px; color: #B0B4BA; font-family: Consolas, Menlo, monospace; }
+  .rec-empty { font-size: 12px; color: #B0B4BA; padding: 10px 8px; line-height: 1.6; }
+
+  /* ===== 右侧主区 ===== */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .main-top {
+    height: 52px; flex: 0 0 52px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E8EAED;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 0 16px;
+    position: relative;
+    z-index: 6;
+  }
+  .top-right { position: relative; }
+
+  .nut-btn {
+    width: 38px; height: 38px;
+    border: 1px solid #E3E5E8;
+    background: #FFFFFF;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #4B5563;
+    transition: all .15s ease;
+  }
+  .nut-btn:hover { border-color: #C7CBD1; background: #F1F2F4; color: #1F2329; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+  .nut-btn:active { transform: scale(.9); }
+  .nut-btn svg { pointer-events: none; }
+
+  .settings-menu {
+    position: absolute; right: 0; top: 46px;
+    width: 150px;
+    background: #FFFFFF;
+    border: 1px solid #E8EAED;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(31,35,41,.12);
+    padding: 6px;
+    z-index: 20;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(.9) translateY(-6px);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .settings-menu.open {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1) translateY(0);
+    pointer-events: auto;
+  }
+  .rec-item.rec-new { animation: recIn .3s ease; }
+  @keyframes recIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes cardPop {
+    from { opacity: 0; transform: scale(.92) translateY(14px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .menu-item {
+    position: relative;
+    display: flex; align-items: center; gap: 9px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none; background: transparent;
+    border-radius: 7px;
+    font-size: 13.5px; font-weight: 600; color: #1F2329;
+    text-align: left;
+  }
+  .menu-item:hover { background: #F2F3F5; }
+  .menu-item svg { color: #6B7280; }
+  .check-dot {
+    position: absolute; right: 9px; top: 50%; margin-top: -4.5px;
+    width: 9px; height: 9px;
+    background: #ef4444; border-radius: 50%;
+    border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+
+  .stage { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; }
+  .view.active { display: block; animation: viewIn .24s ease; }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 首页：浅蓝底 + 科技感动画画布背景（前景仍保留专项入口卡片与按钮） */
+  #view-home { background: #F7F9FE; position: relative; }
+  #homeFx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+
+  /* ===== 首页工具页（左栏导航 + 右侧卡片列表布局） ===== */
+  .home-wrap { position: relative; z-index: 1; height: 100%; min-height: 0; max-width: 1060px; margin: 0 auto; padding: 28px 26px; display: flex; flex-direction: column; }
+  .home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .home-title { font-size: 22px; font-weight: 800; color: #1F2329; letter-spacing: .2px; }
+  .home-desc { font-size: 13px; color: #6B7280; margin-top: 6px; line-height: 1.7; max-width: 56ch; }
+  .home-pill { display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 20px; padding: 8px 16px; font-size: 13px; color: #1F2329; white-space: nowrap; }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #00B42A; box-shadow: 0 0 0 3px rgba(0,180,42,.16); }
+  .home-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .home-tab { height: 36px; padding: 0 18px; border: 1px solid #E3E5E8; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 700; color: #6B7280; transition: all .15s ease; }
+  .home-tab:hover { background: #F2F3F5; }
+  .home-tab.active { background: #FFFFFF; border-color: #2F54EB; color: #2F54EB; }
+  .home-panel { flex: 1; min-height: 0; background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }
+  .home-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .tb-left { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #1F2329; }
+  .tb-left svg { color: #9AA0A6; }
+  .tb-btn { border: 1px solid #E3E5E8; background: #FBFBFC; color: #4B5563; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 6px 12px; transition: all .15s ease; }
+  .tb-btn:hover { background: #F1F2F4; color: #1F2329; }
+  .home-list { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow-y: auto; }
+  .home-row { display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1.5px solid #E8EAED; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .15s ease; text-align: left; width: 100%; }
+  .home-row:hover { border-color: #2F54EB; background: #EEF2FF; transform: translateY(-1px); }
+  .home-ico { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .home-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .home-row-name { font-size: 15px; font-weight: 800; color: #1F2329; }
+  .home-row-sub { font-size: 12.5px; color: #6B7280; margin-top: 2px; }
+  .home-row-count { font-size: 13px; color: #9AA0A6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .home-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; flex: 0 0 auto; }
+
+  #view-app { background: #F5F6F8; }
+  .app-frame { width: 100%; height: 100%; border: none; background: #fff; }
+
+  /* ===== 关于页 ===== */
+  #view-about {
+    background: #F5F6F8;
+    display: none;
+    align-items: center; justify-content: center;
+    overflow: auto;
+  }
+  #view-about.active { display: flex; }
+  .about-card {
+    width: min(520px, 88%);
+    background: #FFFFFF;
+    animation: cardPop .3s cubic-bezier(.34, 1.56, .64, 1);
+    border: 1px solid #E8EAED;
+    border-radius: 16px;
+    padding: 40px 44px 36px;
+    text-align: center;
+    box-shadow: 0 10px 34px rgba(31,35,41,.08);
+  }
+  .about-symbol {
+    width: 64px; height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #EEF2FF;
+    color: #2F54EB;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+  .about-desc { font-size: 13.5px; color: #6B7280; line-height: 1.8; margin-bottom: 24px; }
+  .about-version {
+    font-size: 15px;
+    color: #9AA0A6;              /* 灰色 */
+    font-weight: 400;            /* 非高亮 */
+    letter-spacing: .5px;
+    padding: 12px;
+    background: #F7F8FA;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+  .about-note { font-size: 12px; color: #B0B4BA; line-height: 1.7; margin-bottom: 26px; }
+  .about-actions { display: flex; gap: 10px; justify-content: center; }
+  /* ===== 关于页 · 检查更新 ===== */
+  .about-update {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    background: #F7F8FA;
+    border: 1px solid #EDEFF2;
+    border-radius: 12px;
+  }
+  .about-update .upd-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .upd-text { font-size: 12.5px; color: #6B7280; line-height: 1.7; }
+  .upd-text.ok { color: #059669; }
+  .upd-text.warn { color: #B45309; }
+  .upd-text.err { color: #DC2626; }
+  .upd-bar {
+    width: min(340px, 100%); height: 6px; border-radius: 99px;
+    background: #E7EAEE; overflow: hidden;
+  }
+  .upd-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #2F54EB, #6B8CFF);
+    transition: width .18s linear;
+  }
+  /* ===== 更新日志 ===== */
+  #view-changelog.active {
+    display: block;
+    overflow: auto;
+  }
+  .changelog-card {
+    width: min(560px, 88%);
+    background: #FFFFFF;
+    animation: cardPop .3s cubic-bezier(.34, 1.56, .64, 1);
+    border: 1px solid #E8EAED;
+    border-radius: 16px;
+    padding: 30px 36px 26px;
+    box-shadow: 0 10px 34px rgba(31,35,41,.08);
+    max-height: 88%;
+    display: flex;
+    flex-direction: column;
+  }
+  .changelog-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .changelog-head .about-symbol { width: 44px; height: 44px; margin: 0; flex: 0 0 auto; }
+  .changelog-head h2 { font-size: 19px; font-weight: 800; color: #1F2329; margin: 0; }
+  .changelog-sub { font-size: 12px; color: #9AA0A6; margin: 4px 0 14px; }
+  .changelog-sub b { color: #2F54EB; font-weight: 700; }
+  .changelog-list { list-style: none; padding: 0; margin: 0; overflow: auto; flex: 1 1 auto; min-height: 0; }
+  .changelog-item {
+    padding: 13px 15px;
+    border: 1px solid #EEF0F3;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    background: #FBFCFD;
+  }
+  .changelog-item .cl-ver { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
+  .changelog-item .cl-title { font-size: 13.5px; font-weight: 700; color: #1F2329; }
+  .changelog-item .cl-date { font-size: 11px; color: #9AA0A6; }
+  .changelog-item ul { margin: 0; padding-left: 18px; }
+  .changelog-item li { font-size: 12.5px; color: #4B5563; line-height: 1.7; margin: 3px 0; }
+  .changelog-item .cl-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px;
+  }
+  .cl-tag.new { background: #E6F7EE; color: #12A150; }
+  .cl-tag.fix { background: #FFF2E8; color: #D46B08; }
+  .cl-tag.opt { background: #EEF2FF; color: #2F54EB; }
+  .btn {
+    padding: 9px 22px;
+    border-radius: 8px;
+    font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .btn-primary { background: #2F54EB; color: #fff; }
+  .btn-primary:hover { background: #2748D8; }
+  .btn-ghost { background: #fff; color: #1F2329; border-color: #E3E5E8; }
+  .btn-ghost:hover { background: #F2F3F5; }
+
+  /* ===== 新版本提示与更新流程 ===== */
+  .nut-btn { position: relative; }
+  .update-dot {
+    position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px;
+    background: #ef4444; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); z-index: 2;
+  }
+  .zkm-mask {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    z-index: 9990; display: flex; align-items: center; justify-content: center;
+  }
+  .zkm-mask[hidden] { display: none; }
+  .zkm-dialog {
+    background: #fff; border-radius: 16px; padding: 26px 28px;
+    width: 340px; max-width: 90%; text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.28);
+    animation: zkmPop .28s ease-out;
+  }
+  @keyframes zkmPop { from { transform: scale(.86); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .zkm-dialog h3 { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #0f172a; }
+  .zkm-dialog p { margin: 0 0 20px; font-size: 14px; color: #64748b; line-height: 1.7; }
+  .zkm-btns { display: flex; gap: 12px; justify-content: center; }
+  .zkm-btn { flex: 1; border: none; border-radius: 10px; padding: 10px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .zkm-btn.no { background: #f1f5f9; color: #475569; }
+  .zkm-btn.yes { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+  .zkm-progress { padding: 30px 28px 26px; }
+  .zkm-progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .zkm-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #7c3aed); border-radius: 999px; transition: width .1s linear; }
+  .zkm-progress-text { margin-top: 14px; font-size: 16px; font-weight: 800; color: #4f46e5; }
+  .zkm-progress-tip { margin-top: 8px; font-size: 13px; color: #94a3b8; }
+
+  /* ===== 学习记录（三科累计统计） ===== */
+  .learn-records {
+    margin: 16px 0 12px;
+    padding: 14px 2px 0;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #F0F1F3;
+    border-radius: 0;
+  }
+  .learn-records-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 700; color: #1F2329;
+    padding: 0 2px 9px;
+  }
+  .learn-records-head svg { color: #9AA0A6; }
+  .learn-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .learn-cell {
+    flex: 0 0 calc((100% - 12px) / 3);
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid #EEF0F3;
+    border-radius: 9px;
+    padding: 8px 4px 7px;
+    text-align: center;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .learn-cell:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(31,41,55,.08); }
+  .learn-ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    color: #fff; font-weight: 800; font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .learn-cell.math .learn-ico { background: linear-gradient(135deg, #2563EB, #60A5FA); }
+  .learn-cell.chinese .learn-ico { background: linear-gradient(135deg, #D97706, #FBBF24); }
+  .learn-cell.english .learn-ico { background: linear-gradient(135deg, #059669, #34D399); }
+  .learn-cell.physics .learn-ico { background: linear-gradient(135deg, #1F4580, #3E7CA8); }
+  .learn-cell.chemistry .learn-ico { background: linear-gradient(135deg, #6D28D9, #A78BFA); }
+  .learn-cell b {
+    display: block; font-size: 15px; letter-spacing: -.2px; font-weight: 800; color: #1F2329; line-height: 1.15;
+    font-family: Consolas, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .learn-cell b.lg { font-size: 12.5px; letter-spacing: -.4px; }
+  .learn-cell b.xl { font-size: 11.5px; letter-spacing: -.5px; }
+  .learn-cell i { display: block; font-style: normal; font-size: 10.5px; color: #9AA0A6; margin-top: 2px; }
+  .learn-total {
+    margin-top: 9px; padding: 0 2px;
+    font-size: 12px; color: #6B7280;
+    text-align: right;
+  }
+  .learn-total b { color: #2F54EB; font-weight: 800; }
+  /* 本次更新的内容卡片：未确认更新前不展示（保持上一版本界面），确认更新后展示最新更新内容 */
+  .update-card {
+    margin: 0 2px 10px; padding: 8px 10px;
+    background: #EFF4FF; border: 1px solid #D6E4FF; border-radius: 8px;
+    font-size: 11px; color: #334155; line-height: 1.5;
+  }
+  .uc-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+  .uc-head b { font-size: 12px; color: #2F54EB; font-weight: 800; }
+  .uc-head i { font-style: normal; font-size: 11px; color: #6B7280; font-weight: 700; }
+  .uc-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 3px; }
+  .uc-list li { padding-left: 11px; position: relative; color: #475569; }
+  .uc-list li::before { content: "·"; position: absolute; left: 2px; color: #2F54EB; font-weight: 800; }
+  body.zk-old .update-card { display: none; }
+
+  /* ===== 手机端适配 ===== */
+  @media (max-width: 768px) {
+    .sidebar { width: 76px; flex: 0 0 76px; padding: 10px 6px; }
+    .brand { justify-content: center; padding: 2px 0 12px; gap: 0; }
+    .brand-text { display: none; }
+    .brand-logo { width: 40px; height: 40px; font-size: 20px; }
+    .nav { gap: 6px; }
+    .nav-item { justify-content: center; padding: 10px 4px; gap: 0; }
+    .nav-item > span:last-child { display: none; }
+    .nav-item.active { transform: none; }
+    /* 窄屏只留图标的图标轨：分组标题隐藏，五科始终可见 */
+    .nav-group { display: none; }
+    .nav-sub { max-height: none; opacity: 1; margin-left: 0; padding-left: 0; border-left: none; overflow: visible; }
+    .nav-ico { width: 34px; height: 34px; flex: 0 0 34px; }
+    .learn-records, .records { display: none; }
+    .main-top { height: 48px; flex: 0 0 48px; padding: 0 10px; }
+    .nut-btn { width: 34px; height: 34px; }
+    .about-card { padding: 28px 20px 26px; }
+    .changelog-card { max-height: 92%; }
+    #view-about { padding: 12px; }
+    .home-wrap { padding: 16px 14px; }
+    .home-head { flex-direction: column; gap: 10px; }
+    .home-actions { justify-content: stretch; }
+    .home-actions .btn { flex: 1; }
+  }
+  /* ===== 启动提示：直接双击 index.html 时不进入主程序 ===== */
+  #batGate { display: none; }
+  html.no-bat { overflow: hidden; }
+  html.no-bat body > *:not(#batGate) { display: none !important; }
+  html.no-bat #batGate {
+    display: flex;
+    position: fixed; inset: 0;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(900px 420px at 78% -10%, rgba(37, 99, 235, .10), transparent 62%),
+      #F6F7FB;
+    font-family: inherit;
+  }
+  .bat-gate-card {
+    width: 100%; max-width: 520px;
+    background: #fff;
+    border: 1px solid #E3E7F0;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px -28px rgba(23, 37, 84, .35);
+    padding: 30px 30px 26px;
+    text-align: left;
+  }
+  .bat-gate-mark {
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, #1E3A8A 0%, #2563EB 60%, #38BDF8 100%);
+    color: #fff; font-size: 20px; font-weight: 800;
+    box-shadow: 0 10px 20px -12px rgba(37, 99, 235, .9);
+    margin-bottom: 16px;
+  }
+  .bat-gate-card h2 { font-size: 21px; font-weight: 800; color: #16233D; margin: 0 0 10px; letter-spacing: .3px; }
+  .bat-gate-card p { font-size: 14px; line-height: 1.75; color: #55607A; margin: 0 0 14px; }
+  .bat-gate-steps { margin: 0 0 16px; padding: 0; list-style: none; }
+  .bat-gate-steps li {
+    position: relative;
+    padding: 6px 0 6px 30px;
+    font-size: 14px; color: #26324C; line-height: 1.6;
+  }
+  .bat-gate-steps li i {
+    position: absolute; left: 0; top: 6px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, .12);
+    color: #2563EB;
+    font-style: normal; font-size: 12px; font-weight: 800;
+    display: grid; place-items: center;
+  }
+  .bat-gate-card code {
+    font-family: ui-monospace, Consolas, monospace;
+    background: #F1F4FA; border: 1px solid #E3E7F0; border-radius: 6px;
+    padding: 1px 6px; font-size: 13px; color: #16233D;
+  }
+  .bat-gate-note { font-size: 12.5px; color: #8A93A8; margin: 0; }
+
+  /* ================= 工具页风格外壳 v2（浅灰蓝底 + 白色侧栏 + 深色主按钮 + 系统无衬线字体） ================= */
+  html, body, body * {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  }
+  body { background: #EEF1F6; color: #1F2329; }
+  .app { background: #EEF1F6; }
+  .sidebar, .main { animation: none; }
+  .view { opacity: 1; transform: none; }
+  .view.active { animation: none; opacity: 1; transform: none; }
+
+  /* ----- 左侧栏 ----- */
+  .sidebar { width: 208px; flex: 0 0 208px; background: #FFFFFF; border-right: 1px solid #E7E9EE; padding: 16px 10px 14px; }
+  .brand { border-bottom: none; margin-bottom: 14px; padding: 2px 4px 0; gap: 8px; }
+  .brand-text { min-width: 0; }
+  .brand-logo { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; background: #F2F3F5; color: #3F4652; box-shadow: none; font-size: 16px; }
+  .brand:hover .brand-logo { transform: none; background: #ECEEF2; }
+  .brand-text h1 { font-size: 13px; font-weight: 700; color: #1F2329; white-space: nowrap; letter-spacing: -.1px; }
+  .brand-text p { font-size: 11.5px; color: #9AA0A6; margin-top: 3px; }
+
+  .nav { gap: 4px; }
+  .nav-item { position: relative; height: 42px; padding: 0 14px; gap: 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #3F4652; transition: background .15s ease, color .15s ease; }
+  .nav-item:hover { background: #F6F7F9; transform: none; color: #1F2329; }
+  .nav-item.active { background: #F3F4F6; color: #111827; font-weight: 700; transform: none; }
+  .nav-item.active::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: #1F2329; }
+  .nav-ico-svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; color: #4B5563; }
+  .nav-item.active .nav-ico-svg { color: #1F2329; }
+
+  .tips-card { margin-top: 14px; background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; padding: 12px 13px 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .tips-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #1F2329; }
+  .tips-head svg { color: #4B5563; }
+  .tips-text { margin: 7px 0 10px; min-height: 60px; font-size: 12px; line-height: 1.65; color: #8A9099; }
+  .tips-foot { display: flex; align-items: center; justify-content: space-between; }
+  .tips-dots { display: flex; align-items: center; gap: 4px; }
+  .tips-dot { width: 4px; height: 4px; padding: 0; border: none; border-radius: 2px; background: #D5D8DE; transition: all .2s ease; }
+  .tips-dot.on { width: 16px; background: #1F2329; }
+  .tips-next { width: 20px; height: 20px; border: none; background: transparent; color: #9AA0A6; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .tips-next:hover { color: #1F2329; }
+
+  /* ----- 右侧主区 ----- */
+  .main { background: #EEF1F6; }
+  .stage { background: #EEF1F6; }
+  #view-home { background: #EEF1F6; position: absolute; inset: 0; }
+  #view-home, #view-task, #view-report, #view-settings, #view-about, #view-changelog { overflow: auto; }
+  #view-about, #view-changelog { display: none; align-items: stretch; justify-content: flex-start; background: #EEF1F6; }
+  #view-about.active, #view-changelog.active { display: block; }
+  #view-app { background: #FFFFFF; }
+
+  .page { min-height: 100%; display: flex; flex-direction: column; padding: 24px 30px 20px; }
+  .page-title { font-size: 26px; font-weight: 800; color: #1F2329; letter-spacing: .3px; line-height: 1.25; }
+  .page-sub { margin-top: 6px; font-size: 12.5px; color: #8A9099; }
+
+  .tabs { display: flex; gap: 6px; margin-top: 20px; }
+  .tab { height: 36px; padding: 0 18px; border-radius: 8px; border: 1px solid transparent; background: transparent; font-size: 13.5px; font-weight: 400; color: #6B7280; }
+  .tab:hover { color: #1F2329; }
+  .tab.active { background: #FFFFFF; border-color: #E7E9EE; color: #1F2329; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+
+  .search-card { margin-top: 16px; background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .search-input { flex: 1; min-width: 0; height: 46px; border-radius: 9px; background: #F3F4F6; border: 1px solid transparent; padding: 0 16px; font-size: 13.5px; color: #1F2329; outline: none; transition: border-color .15s ease, background .15s ease; }
+  .search-input::placeholder { color: #9CA3AF; }
+  .search-input:focus { background: #FFFFFF; border-color: #C9CED6; }
+  .icon-btn { width: 34px; height: 46px; flex: 0 0 34px; border: none; border-radius: 8px; background: transparent; color: #4B5563; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: #F3F4F6; color: #1F2329; }
+  .mini-field { width: 132px; flex: 0 0 132px; height: 46px; border-radius: 9px; border: 1px solid #E3E6EB; background: #FFFFFF; padding: 0 12px; font-size: 13px; color: #1F2329; outline: none; }
+  .mini-field:focus { border-color: #C9CED6; }
+  .btn-dark { height: 46px; padding: 0 22px; border: none; border-radius: 9px; background: #1F2329; color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s ease, transform .1s ease; }
+  .btn-dark:hover { background: #2E3540; }
+  .btn-dark:active { transform: scale(.97); }
+  .btn-light { height: 46px; padding: 0 18px; border: 1px solid #E3E6EB; border-radius: 9px; background: #FFFFFF; color: #1F2329; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s ease, border-color .15s ease; }
+  .btn-light:hover { background: #F7F8FA; border-color: #D6DAE1; }
+  .btn-light svg, .btn-dark svg { width: 15px; height: 15px; flex: 0 0 15px; }
+  .search-card .btn-dark { min-width: 88px; padding: 0 20px; }
+  .btn-ghost { background: #FFFFFF; border-color: #E3E6EB; color: #1F2329; }
+  .btn-ghost:hover { background: #F7F8FA; }
+
+  .list-toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding: 0 2px; }
+  .tb-left { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1F2329; }
+  .tb-left svg { color: #4B5563; }
+  .tb-right { display: flex; align-items: center; gap: 20px; }
+  .tb-act { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; padding: 4px 0; font-size: 12.5px; font-weight: 400; color: #6B7280; }
+  .tb-act:hover { color: #1F2329; }
+  .tb-act.on { color: #1F2329; font-weight: 700; }
+  .tb-act.on svg { fill: #1F2329; }
+
+  .content-card { margin-top: 12px; flex: 1 1 auto; min-height: 220px; background: #FFFFFF; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .content-card [hidden] { display: none !important; }
+  .subject-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .s-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid #EEF0F3; border-radius: 12px; background: #FFFFFF; text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .s-row:hover { background: #F8FAFC; border-color: #E1E5EB; }
+  .s-row.selected { border-color: #1F2329; background: #F9FAFB; }
+  .s-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .s-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .s-name { font-size: 14.5px; font-weight: 700; color: #1F2329; }
+  .s-sub { font-size: 12px; color: #8A9099; }
+  .s-right { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #8A9099; font-variant-numeric: tabular-nums; }
+  .s-fav { width: 26px; height: 26px; flex: 0 0 26px; border: none; border-radius: 7px; background: transparent; color: #C4C9D1; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .s-fav:hover { background: #F3F4F6; color: #6B7280; }
+  .s-fav.on { color: #F59E0B; }
+  .s-chevron { color: #C4C9D1; display: inline-flex; }
+
+  .recent-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .r-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #EEF0F3; border-radius: 12px; }
+  .r-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .r-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .r-title { font-size: 13.5px; color: #1F2329; }
+  .r-title b { font-weight: 700; }
+  .r-sub { font-size: 11.5px; color: #9AA0A6; }
+  .r-count { font-size: 12.5px; color: #8A9099; white-space: nowrap; }
+
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; text-align: center; }
+  .empty-state svg { color: #C4C9D1; margin-bottom: 8px; }
+  .empty-title { font-size: 14px; font-weight: 700; color: #1F2329; }
+  .empty-sub { font-size: 12px; color: #9AA0A6; }
+
+  .bottom-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .bottom-actions .btn-dark, .bottom-actions .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+
+  /* ----- 通用卡片页（任务 / 报告 / 设置） ----- */
+  .cards { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .card { background: #FFFFFF; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 18px 20px; }
+  .card-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #1F2329; margin-bottom: 14px; }
+  .card-h .task-date { margin-left: auto; font-size: 12px; font-weight: 400; color: #9AA0A6; font-variant-numeric: tabular-nums; }
+
+  .task-big { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+  .task-big b { font-size: 40px; font-weight: 800; color: #1F2329; line-height: 1; letter-spacing: -1px; }
+  .task-big span { font-size: 14px; color: #8A9099; }
+  .task-big i { font-style: normal; }
+  .bar { height: 8px; border-radius: 4px; background: #EDF0F4; margin-top: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 4px; background: #1F2329; transition: width .4s ease; }
+  .task-tip { margin-top: 10px; font-size: 12.5px; color: #6B7280; line-height: 1.6; }
+  .task-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .task-btns .btn-dark, .task-btns .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat { background: #F7F8FA; border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; font-weight: 800; color: #1F2329; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: #8A9099; }
+  .task-rec { font-size: 13px; color: #4B5563; line-height: 1.75; margin-bottom: 14px; }
+  .task-rec + .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+
+  /* 报告页：学习记录 + 分布条 + 操作记录（沿用原功能元素，改为卡片样式） */
+  #view-report .learn-records { margin: 0; padding: 0; border-top: none; border-radius: 0; background: transparent; }
+  #view-report .learn-records-head { padding: 0 0 12px; font-size: 14px; font-weight: 700; color: #1F2329; gap: 8px; }
+  #view-report .learn-grid { gap: 10px; }
+  #view-report .learn-cell { flex: 1 1 0; padding: 12px 4px 10px; border-radius: 11px; background: #F7F8FA; border-color: #EEF0F3; }
+  #view-report .learn-cell b { font-size: 20px; font-weight: 700; font-family: inherit; }
+  #view-report .learn-total { margin-top: 12px; font-size: 12.5px; color: #6B7280; }
+  #view-report .learn-total b { color: #1F2329; font-weight: 800; }
+  .dist-list { margin-top: 16px; padding-top: 16px; border-top: 1px solid #F1F2F4; display: flex; flex-direction: column; gap: 10px; }
+  .dist-row { display: grid; grid-template-columns: 46px 1fr 74px; align-items: center; gap: 12px; font-size: 12.5px; color: #6B7280; }
+  .dist-track { height: 8px; border-radius: 4px; background: #EDF0F4; overflow: hidden; }
+  .dist-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+  .dist-val { text-align: right; font-variant-numeric: tabular-nums; color: #1F2329; }
+  #view-report .records { flex: none; margin: 0; border-top: none; padding-top: 0; min-height: 0; }
+  #view-report .records-head { padding: 0; font-size: 14px; font-weight: 700; color: #1F2329; gap: 8px; }
+  #view-report .rec-export-btn { border-color: #E3E6EB; color: #4B5563; font-weight: 600; padding: 4px 9px; }
+  #view-report .rec-file { margin: 10px 0 0; }
+  #view-report .rec-hint { margin: 10px 0 0; }
+  #view-report .records-who { margin: 10px 0 6px; }
+  #view-report .update-card { margin: 10px 0 0; }
+  #view-report .record-list { max-height: 320px; padding: 0; }
+  #view-report .rec-item { padding: 10px 2px; }
+  #view-report .rec-line, #view-report .rec-line b, #view-report .rec-line .sub,
+  #view-report .rec-line .type, #view-report .rec-line .cnt { font-family: inherit; }
+  #view-report .rec-line b { font-weight: 700; }
+  #view-report .rec-time { font-family: inherit; }
+
+  /* 设置页 */
+  .setting-row { display: flex; align-items: center; gap: 10px; padding: 14px 2px; border-top: 1px solid #F1F2F4; font-size: 13.5px; color: #1F2329; }
+  .card-h + .setting-row { border-top: none; }
+  .setting-row.clickable { width: 100%; border-left: none; border-right: none; border-bottom: none; background: transparent; text-align: left; position: relative; padding-right: 26px; }
+  .setting-row.clickable:hover { color: #111827; }
+  .setting-row.clickable::after { content: ""; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid #B4BAC4; border-top: 1.6px solid #B4BAC4; transform: translateY(-50%) rotate(45deg); }
+  .setting-row .sr-ico { width: 17px; height: 17px; flex: 0 0 17px; color: #6B7280; }
+  .sr-main { flex: 1; min-width: 0; }
+  .sr-name { font-size: 13.5px; color: #1F2329; }
+  .sr-desc { font-size: 12px; color: #8A9099; margin-top: 4px; line-height: 1.6; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid #E3E6EB; border-radius: 9px; overflow: hidden; background: #FFFFFF; }
+  .stepper button { width: 34px; height: 36px; border: none; background: #FFFFFF; font-size: 16px; color: #1F2329; }
+  .stepper button:hover { background: #F3F4F6; }
+  .stepper input { width: 54px; height: 36px; border: none; border-left: 1px solid #E3E6EB; border-right: 1px solid #E3E6EB; text-align: center; font-size: 13.5px; font-weight: 700; color: #1F2329; outline: none; background: #FFFFFF; }
+  .check-dot { right: 30px; }
+
+  /* 关于 / 更新日志（嵌入卡片页） */
+  #view-about .about-card, #view-changelog .changelog-card { width: 100%; max-width: 760px; margin-top: 18px; animation: none; border: none; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  #view-about .about-card { text-align: left; padding: 26px 28px 24px; }
+  #view-about .about-symbol { margin: 0 0 14px; width: 52px; height: 52px; border-radius: 14px; background: #F3F4F6; color: #1F2329; }
+  #view-about .about-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  #view-about .about-desc { font-size: 13px; line-height: 1.8; color: #6B7280; margin-bottom: 18px; }
+  #view-about .about-version { background: #F3F4F6; font-size: 14px; padding: 12px; color: #6B7280; }
+  #view-about .about-note { font-size: 12px; color: #9AA0A6; margin-bottom: 18px; }
+  #view-about .about-actions { justify-content: flex-start; }
+
+  /* 关于页 · 功能一览（点击展开） */
+  #view-about.active { align-items: flex-start; }
+  .feat-block { margin: 0 0 18px; }
+  .feat-title { font-size: 13px; color: #6B7280; margin-bottom: 8px; }
+  .feat-list { border: 1px solid #ECEEF2; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
+  .feat-item { border-top: 1px solid #F1F3F5; }
+  .feat-item:first-child { border-top: none; }
+  .feat-head {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 11px 14px;
+    background: #FFFFFF; border: none; text-align: left;
+    font-size: 13px; color: #1F2329; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .feat-head:hover { background: #F7F8FA; }
+  .feat-dot { width: 6px; height: 6px; border-radius: 50%; background: #2F54EB; flex: 0 0 6px; }
+  .feat-name { flex: 1; }
+  .feat-arrow {
+    width: 8px; height: 8px; flex: 0 0 8px;
+    border-right: 1.6px solid #B4BAC4; border-bottom: 1.6px solid #B4BAC4;
+    transform: rotate(-45deg); transition: transform .2s ease;
+  }
+  .feat-item.open .feat-arrow { transform: rotate(45deg); border-color: #2F54EB; }
+  .feat-body {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height .28s ease, opacity .22s ease, padding .2s ease;
+    padding: 0 14px 0 30px;
+    font-size: 12.5px; line-height: 1.75; color: #6B7280;
+  }
+  .feat-item.open .feat-body { max-height: 220px; opacity: 1; padding: 2px 14px 12px 30px; }
+
+  /* 关于页 · 抖音卡片 */
+  .douyin-card {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 0 18px; padding: 12px 14px;
+    border: 1px solid #ECEEF2; border-radius: 12px; background: #FFFFFF;
+    cursor: pointer; transition: border-color .16s ease, box-shadow .2s ease, background .16s ease;
+  }
+  .douyin-card:hover { border-color: #D8DDE6; box-shadow: 0 8px 20px -16px rgba(16,24,40,.3); background: #FCFCFD; }
+  .douyin-ico {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+    background: linear-gradient(150deg, #1F2329, #3A3F46);
+    display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+    box-shadow: 0 2px 6px -2px rgba(31,35,41,.35);
+  }
+  .douyin-main { flex: 1; min-width: 0; }
+  .douyin-name { font-size: 14px; color: #1F2329; }
+  .douyin-name b { font-weight: 500; }
+  .douyin-sub { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .douyin-go {
+    font-size: 12px; color: #2F54EB; flex: 0 0 auto;
+    padding: 5px 10px; border-radius: 8px; background: #EFF2FF;
+  }
+  .douyin-card:hover .douyin-go { background: #E4E9FF; }
+
+  /* 关于页 · 本机学习概览 */
+  .ov-block { margin: 0 0 18px; }
+  .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ov-head span { font-size: 13px; color: #6B7280; }
+  .ov-link { font-size: 12px; color: #2F54EB; background: none; border: none; padding: 0; }
+  .ov-link:hover { text-decoration: underline; }
+  .ov-grid { display: flex; gap: 10px; }
+  .ov-item { flex: 1; border: 1px solid #ECEEF2; border-radius: 10px; padding: 10px 12px; background: #FAFBFC; }
+  .ov-num { font-size: 19px; color: #1F2329; line-height: 1.3; }
+  .ov-lab { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .ov-goal { margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+  .ov-goal-bar { flex: 1; height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden; }
+  .ov-goal-fill { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #2F54EB, #6B8CFF); transition: width .3s ease; }
+  .ov-goal-text { font-size: 11.5px; color: #9AA0A6; flex: 0 0 auto; }
+
+  /* 关于页 · 动效开关 */
+  .set-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; margin: 0 0 12px;
+    border: 1px solid #ECEEF2; border-radius: 12px; background: #FFFFFF;
+  }
+  .set-main { flex: 1; min-width: 0; }
+  .set-name { font-size: 13px; color: #1F2329; }
+  .set-desc { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .sw {
+    width: 40px; height: 22px; flex: 0 0 40px; padding: 0;
+    border-radius: 11px; border: none; background: #DDE1E7;
+    position: relative; transition: background .2s ease;
+  }
+  .sw i {
+    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(16,24,40,.22);
+    transition: transform .22s ease;
+  }
+  .sw[aria-checked="true"] { background: #2F54EB; }
+  .sw[aria-checked="true"] i { transform: translateX(18px); }
+
+  /* 关于页 · 版本信息复制 */
+  .ver-copy { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+  .ver-copy .btn { font-size: 12px; padding: 6px 12px; }
+  .ver-hint { font-size: 11.5px; color: #9AA0A6; }
+
+  /* 动效总开关关掉时：全站过渡与动画停用，左栏光斑不再绘制 */
+  body.zk-motion-off *,
+  body.zk-motion-off *::before,
+  body.zk-motion-off *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.zk-motion-off .sidebar::before { display: none !important; }
+
+  #view-changelog .changelog-card { max-height: none; padding: 24px 26px 22px; }
+  #view-changelog .about-symbol { background: #F3F4F6; color: #1F2329; }
+  #view-changelog .changelog-head h2 { font-size: 18px; font-weight: 700; }
+  #view-changelog .changelog-sub b { color: #1F2329; }
+  #view-changelog .changelog-list { overflow: visible; }
+  #view-changelog .changelog-item { background: #F9FAFB; border-color: #EEF0F3; }
+  #view-changelog .changelog-item .cl-title { font-weight: 700; }
+  #view-changelog .cl-tag { font-weight: 700; }
+
+  /* ----- 窄屏 ----- */
+  @media (max-width: 768px) {
+    .sidebar { width: 72px; flex: 0 0 72px; padding: 12px 8px; }
+    .brand { justify-content: center; padding: 2px 0 12px; gap: 0; }
+    .brand-text { display: none; }
+    .nav-item { justify-content: center; padding: 0; gap: 0; }
+    .nav-item > span:last-child { display: none; }
+    .tips-card { display: none; }
+    .page { padding: 16px 14px; }
+    .search-card { flex-wrap: wrap; }
+    .list-toolbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .tb-right { flex-wrap: wrap; gap: 14px; }
+    .stat-row { grid-template-columns: 1fr; }
+    .bottom-actions { flex-wrap: wrap; }
+  }
+
+  /* ===== 关于卡（已并入设置页） ===== */
+  #view-settings .about-card.in-settings {
+    width: 100%; max-width: none;
+    margin: 18px 0 10px;
+    padding: 26px 28px 24px;
+    text-align: left;
+    animation: none;
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  #view-settings .about-card.in-settings .about-symbol {
+    margin: 0 0 14px; width: 52px; height: 52px; border-radius: 14px;
+    background: #F3F4F6; color: #1F2329;
+  }
+  #view-settings .about-card.in-settings h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  #view-settings .about-card.in-settings .about-desc { font-size: 13px; line-height: 1.8; color: #6B7280; margin-bottom: 18px; }
+  #view-settings .about-card.in-settings .about-version { background: #F3F4F6; font-size: 14px; padding: 12px; color: #6B7280; }
+  #view-settings .about-card.in-settings .about-note { font-size: 12px; color: #9AA0A6; margin-bottom: 18px; }
+  #view-settings .about-card.in-settings .about-actions { justify-content: flex-start; }
+
+  /* ===== 设置页 · 分组排版（组标题 + 面板，行项目之间用细分隔线串起来） ===== */
+  .set-wrap { width: 100%; max-width: 960px; margin: 18px auto 4px; }
+  .set-group { margin-bottom: 20px; }
+  .set-group-title { font-size: 12px; color: #8A9099; letter-spacing: .9px; margin: 0 3px 8px; }
+  .set-panel {
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+    padding: 2px 18px 6px;
+  }
+  .set-panel > .setting-row { border-top: 1px solid #F1F2F4; }
+  .set-panel > .setting-row:first-child { border-top: none; }
+  .set-panel > .setting-row.clickable { padding-left: 0; padding-right: 26px; }
+  .set-panel > .setting-row.clickable::after { right: 3px; }
+  .set-block { padding: 16px 0 14px; border-top: 1px solid #F1F2F4; }
+  .set-panel > .set-block:first-child { border-top: none; }
+  .set-note { font-size: 12px; color: #9AA0A6; line-height: 1.75; margin: 0; padding: 2px 0 12px; }
+  .set-foot { display: flex; gap: 10px; padding: 14px 0 14px; border-top: 1px solid #F1F2F4; }
+  .set-hero { display: flex; align-items: center; gap: 13px; padding: 16px 0 14px; border-bottom: 1px solid #F1F2F4; }
+  .set-hero-ico {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: #F3F4F6; color: #1F2329;
+  }
+  .set-hero-main { min-width: 0; }
+  .set-hero-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; color: #1F2329; }
+  .set-ver { font-size: 11.5px; color: #6B7280; background: #F3F4F6; border-radius: 6px; padding: 2px 8px; }
+  .set-hero-desc { font-size: 12px; color: #8A9099; line-height: 1.75; margin-top: 5px; }
+  .upd-row .upd-text { display: block; margin-top: 5px; }
+  .set-panel .upd-bar { width: 100%; max-width: none; margin: 0 0 12px; }
+  .set-panel .btn { height: 34px; padding: 0 16px; font-size: 12.5px; border-radius: 8px; }
+  .set-panel .douyin-card { margin: 12px 0 2px; }
+  .set-panel .feat-title { margin-top: 0; }
+
+  /* ===== 设置页 · 界面主题切换 ===== */
+  .theme-seg { display: inline-flex; gap: 2px; flex: 0 0 auto; padding: 3px; background: #F3F4F6; border-radius: 10px; }
+  .theme-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 12px;
+    border: none; border-radius: 8px; background: transparent;
+    font-size: 12.5px; color: #6B7280;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .theme-opt:hover { color: #1F2329; }
+  .theme-opt[aria-checked="true"] { background: #FFFFFF; color: #1F2329; font-weight: 700; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+  .theme-chip { width: 12px; height: 12px; flex: 0 0 12px; border-radius: 4px; border: 1px solid #D5D9E0; }
+  .theme-chip-light { background: linear-gradient(135deg, #FFFFFF, #EEF1F6); }
+  .theme-chip-dark { background: linear-gradient(135deg, #2A2E34, #14161A); border-color: #3A4048; }
+  .upd-dot { position: static; margin: 0; flex: 0 0 8px; width: 8px; height: 8px; }
+
+  body.zk-dark .set-group-title { color: #8A929C; }
+  body.zk-dark .set-panel { background: #1B1E23; border-color: #2C3138; box-shadow: none; }
+  body.zk-dark .set-panel > .set-block,
+  body.zk-dark .set-foot,
+  body.zk-dark .set-hero { border-top-color: #272C33; border-bottom-color: #272C33; }
+  body.zk-dark .set-note { color: #8A929C; }
+  body.zk-dark .set-hero-ico { background: #262B31; color: #C6CCD4; }
+  body.zk-dark .set-hero-name { color: #E6E8EC; }
+  body.zk-dark .set-ver { background: #23272D; color: #A8AFBA; }
+  body.zk-dark .set-hero-desc { color: #8A929C; }
+  body.zk-dark .upd-row .upd-text { color: #A8AFBA; }
+
+  /* ===== 深色主题 ===== */
+  body.zk-dark { background: #14161A; color: #E6E8EC; }
+  body.zk-dark .app,
+  body.zk-dark .main,
+  body.zk-dark .stage,
+  body.zk-dark #view-home,
+  body.zk-dark #view-task,
+  body.zk-dark #view-report,
+  body.zk-dark #view-settings,
+  body.zk-dark #view-changelog,
+  body.zk-dark #view-app { background: #14161A; }
+
+  body.zk-dark .sidebar { background: #1B1E23; border-right-color: #272C33; }
+  body.zk-dark .brand { border-bottom-color: #272C33; }
+  body.zk-dark .brand-logo { background: #2A2E34; color: #CBD1D9; box-shadow: none; }
+  body.zk-dark .brand:hover .brand-logo { background: #333841; }
+  body.zk-dark .brand-text h1 { color: #E6E8EC; }
+  body.zk-dark .brand-text p { color: #8A929C; }
+  body.zk-dark .sidebar::before {
+    background: radial-gradient(210px circle at var(--zk-mx, 50%) var(--zk-my, 42%),
+                rgba(107, 140, 255, .22) 0%,
+                rgba(107, 140, 255, .12) 20%,
+                rgba(107, 140, 255, .05) 45%,
+                rgba(107, 140, 255, 0) 72%);
+  }
+  body.zk-dark .nav-item { color: #C6CCD4; }
+  body.zk-dark .nav-item:hover { background: #242A31; color: #E6E8EC; }
+  body.zk-dark .nav-item.active { background: #262B31; color: #FFFFFF; }
+  body.zk-dark .nav-item.active::before { background: #E6E8EC; }
+  body.zk-dark .nav-ico-svg { color: #9AA2AC; }
+  body.zk-dark .nav-item.active .nav-ico-svg { color: #E6E8EC; }
+  body.zk-dark .nav-group { color: #8A93A6; }
+  body.zk-dark .nav-group:hover { background: #242A31; color: #A9B2C0; }
+  body.zk-dark .nav-group.open { background: #252B32; color: #C6CCD4; }
+  body.zk-dark .nav-group .nav-group-ico { background: #2A2E34; color: #8A93A6; }
+  body.zk-dark .nav-group:hover .nav-group-ico,
+  body.zk-dark .nav-group.open .nav-group-ico { background: #333841; color: #C6CCD4; }
+  body.zk-dark .nav-sub.open { border-left-color: #333A42; }
+
+  body.zk-dark .tips-card { background: #1B1E23; border-color: #272C33; }
+  body.zk-dark .tips-head { color: #E6E8EC; }
+  body.zk-dark .tips-head svg { color: #9AA2AC; }
+  body.zk-dark .tips-text { color: #A8AFBA; }
+  body.zk-dark .tips-dot { background: #3A4048; }
+  body.zk-dark .tips-dot.on { background: #E6E8EC; }
+  body.zk-dark .tips-next { color: #8A929C; }
+  body.zk-dark .tips-next:hover { color: #E6E8EC; }
+
+  body.zk-dark .records { border-top-color: #272C33; }
+  body.zk-dark .records-head { color: #E6E8EC; }
+  body.zk-dark .records-head svg { color: #8A929C; }
+  body.zk-dark .rec-export-btn { border-color: #333A42; background: #23272D; color: #A8AFBA; }
+  body.zk-dark .rec-export-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .records-who { background: #242A31; }
+  body.zk-dark .records-who span { color: #A8AFBA; }
+  body.zk-dark .records-who input { color: #E6E8EC; }
+  body.zk-dark .rec-item { border-bottom-color: #242830; }
+  body.zk-dark .rec-line { color: #C6CCD4; }
+  body.zk-dark .rec-line b { color: #E6E8EC; }
+  body.zk-dark .rec-time, body.zk-dark .rec-empty { color: #7F8792; }
+  body.zk-dark .rec-file { color: #8A929C; }
+  body.zk-dark .rec-hint { background: #2E2718; border-color: #4A3B18; color: #E0B96A; }
+
+  body.zk-dark .main-top { background: #1B1E23; border-bottom-color: #272C33; }
+  body.zk-dark .nut-btn { border-color: #333A42; background: #23272D; color: #A8AFBA; }
+  body.zk-dark .nut-btn:hover { border-color: #4A5158; background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .settings-menu { background: #1F2429; border-color: #2C3138; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  body.zk-dark .menu-item { color: #E6E8EC; }
+  body.zk-dark .menu-item:hover { background: #262B31; }
+  body.zk-dark .menu-item svg { color: #A8AFBA; }
+  body.zk-dark .check-dot { border-color: #1B1E23; }
+
+  body.zk-dark .page-title { color: #E6E8EC; }
+  body.zk-dark .page-sub { color: #8A929C; }
+
+  body.zk-dark .tab { color: #A8AFBA; }
+  body.zk-dark .tab:hover { color: #E6E8EC; }
+  body.zk-dark .tab.active { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+
+  body.zk-dark .search-card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .search-input { background: #23272D; color: #E6E8EC; }
+  body.zk-dark .search-input::placeholder { color: #7A828C; }
+  body.zk-dark .search-input:focus { background: #2A2E34; border-color: #3D444D; }
+  body.zk-dark .icon-btn { color: #A8AFBA; }
+  body.zk-dark .icon-btn:hover { background: #262B31; color: #E6E8EC; }
+  body.zk-dark .mini-field { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-light { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-light:hover { background: #2A2E34; border-color: #3D444D; }
+  body.zk-dark .btn-ghost { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-ghost:hover { background: #2A2E34; }
+  body.zk-dark .btn-dark { background: #E6E8EC; color: #14161A; }
+  body.zk-dark .btn-dark:hover { background: #FFFFFF; }
+
+  body.zk-dark .content-card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .s-row { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .s-row:hover { background: #23272D; border-color: #3A4048; }
+  body.zk-dark .s-row.selected { background: #262B31; border-color: #5A6472; }
+  body.zk-dark .s-name { color: #E6E8EC; }
+  body.zk-dark .s-sub, body.zk-dark .s-right { color: #8A929C; }
+  body.zk-dark .s-fav { color: #6C737C; }
+  body.zk-dark .s-fav:hover { background: #2A2E34; color: #A8AFBA; }
+  body.zk-dark .s-chevron { color: #6C737C; }
+  body.zk-dark .r-row { border-color: #2C3138; }
+  body.zk-dark .r-title { color: #E6E8EC; }
+  body.zk-dark .r-sub, body.zk-dark .r-count { color: #8A929C; }
+  body.zk-dark .empty-title { color: #C6CCD4; }
+  body.zk-dark .empty-sub { color: #7F8792; }
+
+  body.zk-dark .home-title { color: #E6E8EC; }
+  body.zk-dark .home-desc { color: #A8AFBA; }
+  body.zk-dark .home-pill { background: #1B1E23; border-color: #2C3138; color: #E6E8EC; }
+  body.zk-dark .home-tab { border-color: #333A42; color: #A8AFBA; }
+  body.zk-dark .home-tab:hover { background: #242A31; }
+  body.zk-dark .home-tab.active { background: #23272D; border-color: #6B8CFF; color: #9BB0FF; }
+  body.zk-dark .home-panel { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .tb-left { color: #E6E8EC; }
+  body.zk-dark .tb-left svg { color: #8A929C; }
+  body.zk-dark .tb-btn { background: #23272D; border-color: #333A42; color: #A8AFBA; }
+  body.zk-dark .tb-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .home-row { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .home-row:hover { background: #23272D; border-color: #6B8CFF; }
+  body.zk-dark .home-row-name { color: #E6E8EC; }
+  body.zk-dark .home-row-sub { color: #A8AFBA; }
+  body.zk-dark .home-row-count { color: #8A929C; }
+  body.zk-dark #homeFx { filter: invert(1) hue-rotate(180deg); opacity: .75; }
+
+  body.zk-dark .card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .card-h { color: #E6E8EC; }
+  body.zk-dark .stat { background: #23272D; }
+  body.zk-dark .stat b { color: #E6E8EC; }
+  body.zk-dark .stat span { color: #8A929C; }
+  body.zk-dark .task-big b { color: #E6E8EC; }
+  body.zk-dark .task-big span { color: #8A929C; }
+  body.zk-dark .bar-fill { background: #E6E8EC; }
+  body.zk-dark .task-tip { color: #A8AFBA; }
+  body.zk-dark .task-rec { color: #C6CCD4; }
+  body.zk-dark .dist-row { color: #A8AFBA; }
+  body.zk-dark .dist-val { color: #E6E8EC; }
+  body.zk-dark .dist-track { background: #2A2E34; }
+  body.zk-dark .dist-list { border-top-color: #272C33; }
+  body.zk-dark #view-report .learn-cell { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-report .learn-cell b { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-total { color: #A8AFBA; }
+  body.zk-dark #view-report .learn-total b { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-records-head,
+  body.zk-dark #view-report .records-head { color: #E6E8EC; }
+
+  body.zk-dark .setting-row { border-top-color: #272C33; color: #E6E8EC; }
+  body.zk-dark .setting-row.clickable:hover { color: #FFFFFF; }
+  body.zk-dark .setting-row.clickable::after { border-color: #5A6169; }
+  body.zk-dark .setting-row .sr-ico { color: #A8AFBA; }
+  body.zk-dark .sr-name { color: #E6E8EC; }
+  body.zk-dark .sr-desc { color: #8A929C; }
+  body.zk-dark .stepper { background: #23272D; border-color: #333A42; }
+  body.zk-dark .stepper button { background: #23272D; color: #E6E8EC; }
+  body.zk-dark .stepper button:hover { background: #2A2E34; }
+  body.zk-dark .stepper input { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+
+  body.zk-dark .theme-seg { background: #23272D; }
+  body.zk-dark .theme-opt { color: #A8AFBA; }
+  body.zk-dark .theme-opt:hover { color: #E6E8EC; }
+  body.zk-dark .theme-opt[aria-checked="true"] { background: #333A42; color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  body.zk-dark .theme-chip-light { border-color: #4A5158; }
+
+  body.zk-dark .about-card,
+  body.zk-dark #view-settings .about-card.in-settings { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .about-symbol,
+  body.zk-dark #view-settings .about-card.in-settings .about-symbol { background: #262B31; color: #C6CCD4; }
+  body.zk-dark .about-desc,
+  body.zk-dark #view-settings .about-card.in-settings .about-desc { color: #A8AFBA; }
+  body.zk-dark .about-version,
+  body.zk-dark #view-settings .about-card.in-settings .about-version { background: #23272D; color: #A8AFBA; }
+  body.zk-dark .about-note,
+  body.zk-dark #view-settings .about-card.in-settings .about-note { color: #8A929C; }
+  body.zk-dark .about-update { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .upd-text { color: #A8AFBA; }
+  body.zk-dark .upd-bar { background: #2A2E34; }
+  body.zk-dark .ov-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .ov-num { color: #E6E8EC; }
+  body.zk-dark .ov-lab, body.zk-dark .ov-head span, body.zk-dark .ov-goal-text { color: #8A929C; }
+  body.zk-dark .ov-goal-bar { background: #2A2E34; }
+  body.zk-dark .ov-link { color: #8CA0FF; }
+  body.zk-dark .feat-title { color: #A8AFBA; }
+  body.zk-dark .feat-list { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .feat-head { background: #1B1E23; color: #E6E8EC; }
+  body.zk-dark .feat-head:hover { background: #23272D; }
+  body.zk-dark .feat-item { border-top-color: #242830; }
+  body.zk-dark .feat-body { color: #A8AFBA; }
+  body.zk-dark .set-row { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .set-name { color: #E6E8EC; }
+  body.zk-dark .set-desc { color: #8A929C; }
+  body.zk-dark .sw { background: #3A4048; }
+  body.zk-dark .sw i { background: #E6E8EC; }
+  body.zk-dark .sw[aria-checked="true"] { background: #4F6BE0; }
+  body.zk-dark .ver-hint { color: #8A929C; }
+  body.zk-dark .douyin-card { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .douyin-ico { background: linear-gradient(150deg, #2A2E34, #191C21); color: #E6E8EC; }
+  body.zk-dark .douyin-name { color: #E6E8EC; }
+  body.zk-dark .douyin-sub { color: #8A929C; }
+  body.zk-dark .douyin-go { background: #262B31; color: #A8AFBA; }
+  body.zk-dark .douyin-card:hover .douyin-go { background: #2E353D; }
+
+  body.zk-dark .changelog-card { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .changelog-head h2 { color: #E6E8EC; }
+  body.zk-dark .changelog-sub { color: #8A929C; }
+  body.zk-dark .changelog-sub b { color: #E6E8EC; }
+  body.zk-dark .changelog-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .changelog-item .cl-title { color: #E6E8EC; }
+  body.zk-dark .changelog-item .cl-date { color: #8A929C; }
+  body.zk-dark .changelog-item li { color: #B7BDC6; }
+  body.zk-dark .cl-tag.opt { background: #2B3350; color: #9BB0FF; }
+  /* 更新日志页：浅色规则带 #view-changelog 前缀，具体度更高，这里用同前缀覆盖 */
+  body.zk-dark #view-changelog .changelog-card { background: #1B1E23; border-color: #2C3138; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+  body.zk-dark #view-changelog .about-symbol { background: #262B31; color: #C6CCD4; }
+  body.zk-dark #view-changelog .changelog-head h2 { color: #E6E8EC; }
+  body.zk-dark #view-changelog .changelog-sub { color: #8A929C; }
+  body.zk-dark #view-changelog .changelog-sub b { color: #9BB0FF; }
+  body.zk-dark #view-changelog .changelog-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-changelog .changelog-item .cl-title { color: #E6E8EC; }
+  body.zk-dark #view-changelog .changelog-item .cl-date { color: #8A929C; }
+  body.zk-dark #view-changelog .changelog-item li { color: #B7BDC6; }
+  body.zk-dark #view-changelog .cl-tag.new { background: #1B3A2B; color: #5FD08D; }
+  body.zk-dark #view-changelog .cl-tag.fix { background: #3A2A1B; color: #F0A85C; }
+  body.zk-dark #view-changelog .cl-tag.opt { background: #2B3350; color: #9BB0FF; }
+  body.zk-dark #view-changelog .changelog-list { scrollbar-color: #3A4048 transparent; }
+  body.zk-dark #view-changelog .btn-ghost { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  /* 更新日志页：条目多了会超出视口，改成常规长页滚动，卡片与设置页同宽 */
+  #view-changelog .changelog-card { max-width: 960px; max-height: none; margin: 18px 0 26px; }
+  #view-changelog .changelog-list { overflow: visible; }
+  /* 报告页：同源问题（#view-report 前缀的浅色规则压过深色层） */
+  body.zk-dark #view-report .learn-records-head { color: #E6E8EC; }
+  body.zk-dark #view-report .records-head { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-cell { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-report .learn-total { color: #8A929C; }
+  body.zk-dark #view-report .learn-total b { color: #E6E8EC; }
+  body.zk-dark #view-report .rec-export-btn { border-color: #333A42; color: #B7BDC6; }
+  body.zk-dark #view-report .rec-export-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .update-card { background: #1D2534; border-color: #2C3A55; color: #C6CCD4; }
+  body.zk-dark .uc-head b { color: #9BB0FF; }
+  body.zk-dark .uc-head i { color: #8A929C; }
+  body.zk-dark .uc-list li { color: #B7BDC6; }
+  body.zk-dark .uc-list li::before { color: #7E96E0; }
+
+  /* 学科子页（iframe 内是独立页面，整体做明暗翻转；提亮并压缩纯黑，贴近外壳底色） */
+  body.zk-dark .app-frame { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.96); background: #14161A; }
+
+  body.zk-dark ::-webkit-scrollbar-thumb { background: #3A4048; }
+  body.zk-dark ::-webkit-scrollbar-track { background: transparent; }
+
+  /* 自绘对话框（zk-dialog.js 后注入样式，需强制覆盖） */
+  body.zk-dark .zk-mask { background: rgba(6, 8, 10, .72) !important; }
+  body.zk-dark .zk-card { background: #1B1E23 !important; color: #E6E8EC !important; border-color: #2C3138 !important; box-shadow: 0 20px 50px rgba(0,0,0,.55) !important; }
+  body.zk-dark .zk-title { color: #E6E8EC !important; }
+  body.zk-dark .zk-body { color: #BDC4CE !important; }
+  body.zk-dark .zk-ico { background: #262B31 !important; color: #9BB0FF !important; }
+  body.zk-dark .zk-x { color: #8A929C !important; }
+  body.zk-dark .zk-x:hover { background: #2A2E34 !important; color: #E6E8EC !important; }
+  body.zk-dark .zk-input { background: #23272D !important; border-color: #3A4048 !important; color: #E6E8EC !important; }
+  body.zk-dark .zk-btn.zk-ghost { background: #262B31 !important; color: #E6E8EC !important; border-color: #3A4048 !important; }
+  body.zk-dark .zk-btn.zk-primary { background: #4F6BE0 !important; }
+  body.zk-dark .zkm-mask { background: rgba(6, 8, 10, .72) !important; }
+  body.zk-dark .zkm-dialog { background: #1B1E23 !important; color: #E6E8EC !important; }
+
+  /* 切换主题瞬间的柔和过渡（仅切换时挂 .theme-trans，平时不影响动效性能） */
+  body.theme-trans,
+  body.theme-trans * {
+    transition: background-color .26s ease, border-color .26s ease, color .26s ease,
+                box-shadow .26s ease, fill .26s ease, stroke .26s ease !important;
+  }
+</style>
+<script>
+/* 直接双击 index.html（file://）时只显示启动提示，不进入主程序 */
+(function () {
+  try { if (location.protocol === "file:") document.documentElement.className += " no-bat"; } catch (e) {}
+})();
+</script><script src="zk-dialog.js"></script>
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div id="batGate">
+  <div class="bat-gate-card">
+    <div class="bat-gate-mark">Σ</div>
+    <h2>请从「启动工作台.bat」进入</h2>
+    <p>直接双击 index.html 打开时，做题记录写不进文件夹，数据只会留在浏览器里。改成下面三步打开，记录才会自动写进「做题记录.txt」，也不怕浏览器数据被清。</p>
+    <ul class="bat-gate-steps">
+      <li><i>1</i>打开工作台所在的文件夹</li>
+      <li><i>2</i>双击 <code>启动工作台.bat</code>（会弹一个最小化的窗口，别关它）</li>
+      <li><i>3</i>浏览器自动打开工作台，正常做题就行</li>
+    </ul>
+    <p class="bat-gate-note">本页可以直接关掉。</p>
+  </div>
+</div>
+<div class="app">
+
+  <!-- ===== 左侧栏 ===== -->
+  <!-- ===== 左侧栏 ===== -->
+  <aside class="sidebar">
+    <div class="brand" id="brandHome" title="返回首页">
+      <div class="brand-logo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="11.6" rx="1.8"></rect><path d="M12 16v3.2"></path><path d="M8.2 19.6h7.6"></path></svg></div>
+      <div class="brand-text">
+        <h1>Deng-Yx Workstation</h1>
+        <p>五科专项刷题工作台</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="home" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"></path><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"></path></svg>
+        <span>练习</span>
+      </button>
+      <button class="nav-item" data-view="task" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8.5L9 3.5 6 12H2"></path></svg>
+        <span>任务</span>
+      </button>
+      <button class="nav-item" data-view="report" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7.5 16v-5"></path><path d="M12 16V8"></path><path d="M16.5 16v-3"></path></svg>
+        <span>报告</span>
+      </button>
+      <button class="nav-item" data-view="settings" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="tips-card" id="tipsCard">
+      <div class="tips-head">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>
+        <span>小贴士</span>
+      </div>
+      <div class="tips-text" id="tipsText">先选专项、再选难度：难度只决定起点，不确定就从「基础」开始。</div>
+      <div class="tips-foot">
+        <div class="tips-dots" id="tipsDots"></div>
+        <button class="tips-next" id="tipsNext" type="button" title="下一条" aria-label="下一条"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== 右侧主区 ===== -->
+  <main class="main">
+    <div class="stage">
+      <!-- 练习（首页） -->
+      <section id="view-home" class="view active">
+        <div class="page">
+          <h2 class="page-title">练习</h2>
+          <p class="page-sub">选择科目开始专项训练，提交后公布完整答案、解题过程与具体错因</p>
+
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="subjects" type="button">五科专项</button>
+            <button class="tab" data-tab="recent" type="button">最近练习</button>
+          </div>
+
+          <div class="search-card">
+            <input id="homeSearch" class="search-input" type="text" maxlength="30" placeholder="输入科目或专项关键词筛选，例如：数学、函数、电路…" autocomplete="off">
+            <button class="icon-btn" id="homeReset" type="button" title="清空筛选" aria-label="清空筛选">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M8 12h8"></path></svg>
+            </button>
+            <select id="homeSubjectSel" class="mini-field" title="科目">
+              <option value="">全部科目</option>
+              <option value="math">数学</option>
+              <option value="chinese">语文</option>
+              <option value="english">英语</option>
+              <option value="physics">物理</option>
+              <option value="chemistry">化学</option>
+            </select>
+            <button id="btnHomeSearch" class="btn-dark" type="button">搜索</button>
+          </div>
+
+          <div class="list-toolbar">
+            <span class="tb-left">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+              <span id="homeListTitle">全部科目</span>
+            </span>
+            <div class="tb-right">
+              <button class="tb-act" id="tbSearch" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>搜索</button>
+              <button class="tb-act" id="tbFav" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"></path></svg><span id="tbFavText">收藏</span></button>
+              <button class="tb-act" id="tbUp" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M6 11l6-6 6 6"></path></svg>上级</button>
+              <button class="tb-act" id="tbRefresh" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>刷新</button>
+              <button class="tb-act" id="tbHistory" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path></svg>练习历史</button>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div id="homeSubjectList" class="subject-list"></div>
+            <div id="homeRecentList" class="recent-list" hidden></div>
+            <div id="homeEmpty" class="empty-state" hidden>
+              <svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg>
+              <div class="empty-title" id="homeEmptyTitle">还没有内容</div>
+              <div class="empty-sub" id="homeEmptySub">在上方输入关键词搜索，或切到「最近练习」查看记录</div>
+            </div>
+          </div>
+
+          <div class="bottom-actions">
+            <button id="btnHomeStart" class="btn-dark" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M4.5 19.5h15"></path></svg><span id="btnHomeStartText">开始练习</span></button>
+            <button id="btnHomeReport" class="btn-light" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7.5 16v-5"></path><path d="M12 16V8"></path><path d="M16.5 16v-3"></path></svg>学习报告</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 各科练习应用 -->
+      <section id="view-app" class="view">
+        <iframe class="app-frame" id="frameMath" data-src="math.html" title="中考数学专项练习"></iframe>
+        <iframe class="app-frame" id="frameChinese" data-src="chinese.html" title="中考语文专项练习" hidden></iframe>
+        <iframe class="app-frame" id="frameEnglish" data-src="index1.html" title="中考英语专项练习" hidden></iframe>
+        <iframe class="app-frame" id="framePhysics" data-src="physics.html" title="中考物理专项练习" hidden></iframe>
+        <iframe class="app-frame" id="frameChemistry" data-src="chemistry.html" title="中考化学专项练习" hidden></iframe>
+      </section>
+
+      <!-- 任务页 -->
+      <section id="view-task" class="view">
+        <div class="page">
+          <h2 class="page-title">任务</h2>
+          <p class="page-sub">按每日目标统计今天已完成的题数，达成后自动打卡</p>
+          <div class="cards">
+            <div class="card">
+              <div class="card-h">今日任务<span class="task-date" id="taskDate"></span></div>
+              <div class="task-big"><b id="taskDone">0</b><span>/ <i id="taskGoal">30</i> 题</span></div>
+              <div class="bar"><div class="bar-fill" id="taskBar"></div></div>
+              <div class="task-tip" id="taskTip">今天还没有练习，先从任意一科的基础题开始吧。</div>
+              <div class="task-btns">
+                <button class="btn-dark" id="taskGo" type="button">去完成今日任务</button>
+                <button class="btn-light" id="taskSetGoal" type="button">修改目标</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">打卡统计</div>
+              <div class="stat-row">
+                <div class="stat"><b id="taskStreak">0</b><span>连续打卡（天）</span></div>
+                <div class="stat"><b id="taskWeek">0</b><span>本周完成（题）</span></div>
+                <div class="stat"><b id="taskTotal">0</b><span>累计完成（题）</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">推荐下一步</div>
+              <p class="task-rec" id="taskRecText">五科都还没开始，推荐先从「中考数学专项练习」的基础题起步。</p>
+              <button class="btn-light" id="taskRecGo" type="button">去练「中考数学专项练习」</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 报告页 -->
+      <section id="view-report" class="view">
+        <div class="page">
+          <h2 class="page-title">报告</h2>
+          <p class="page-sub">学习记录与操作记录，只保存在本机，只增不减</p>
+          <div class="cards">
+            <div class="card learn-card">
+              <div class="learn-records" id="learnRecords">
+                <div class="learn-records-head">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-6"></path></svg>
+                  学习记录
+                </div>
+                <div class="learn-grid">
+                  <div class="learn-cell math"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 L19.5 17.5 H4.5 Z"></path><circle cx="12" cy="14" r="2.4"></circle></svg></span><b id="cntMath">0</b><i>数学</i></div>
+                  <div class="learn-cell chinese"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 7.5 4.5 4.5 4.5 V18 C7.5 18 10 18.5 12 20 C14 18.5 16.5 18 19.5 18 V4.5 C16.5 4.5 14 5 12 6.5 Z"></path><path d="M12 6.5 V20"></path></svg></span><b id="cntChinese">0</b><i>语文</i></div>
+                  <div class="learn-cell english"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="3"></rect><path d="M9 16.5 V19 L12.5 16.5 Z"></path><path d="M10 13.2 L12 8.4 L14 13.2 M10.7 11.5 H13.3"></path></svg></span><b id="cntEnglish">0</b><i>英语</i></div>
+                  <div class="learn-cell physics"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></span><b id="cntPhysics">0</b><i>物理</i></div>
+                  <div class="learn-cell chemistry"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.3h5.2"></path><path d="M10.6 3.3v5.3L5.5 18.4a1.95 1.95 0 0 0 1.75 2.85h9.5a1.95 1.95 0 0 0 1.75-2.85L13.4 8.6V3.3"></path><path d="M8.2 15.6h7.6"></path></svg></span><b id="cntChemistry">0</b><i>化学</i></div>
+                </div>
+                <div class="learn-total">累计 <b id="cntTotal">0</b> 道题</div>
+              </div>
+              <div class="dist-list" id="repDist"></div>
+            </div>
+
+            <div class="card records-card">
+              <div class="records">
+                <div class="records-head">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8M8 17h5"></path></svg>
+                  操作记录
+                  <button type="button" class="rec-export-btn" id="btnExport">导出记录</button>
+                  <button type="button" class="rec-export-btn" id="btnImport">导入记录</button>
+                  <button type="button" class="rec-export-btn" id="btnSync">同步备份</button>
+                  <input type="file" id="importFile" accept=".json,application/json" hidden>
+                </div>
+                <div class="rec-file" id="recFile">记录文件：正在连接本地服务…</div>
+                <div class="rec-hint" id="recHint" hidden></div>
+                <div class="update-card" id="updateCard"></div>
+                <div class="records-who">
+                  <span>谁</span>
+                  <input id="whoName" type="text" maxlength="12" placeholder="我" autocomplete="off">
+                </div>
+                <ul class="record-list" id="recordList"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设置页 -->
+      <section id="view-settings" class="view">
+        <div class="page">
+          <h2 class="page-title">设置</h2>
+          <p class="page-sub">外观、学习目标、软件更新与软件信息，按分类整理</p>
+
+          <div class="set-wrap">
+
+            <!-- ① 外观 -->
+            <section class="set-group">
+              <div class="set-group-title">外观</div>
+              <div class="set-panel">
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">界面主题</div>
+                    <div class="sr-desc">深色主题适合夜间或光线较暗的环境；切换后立即生效，选择会被记住</div>
+                  </div>
+                  <div class="theme-seg" role="radiogroup" aria-label="界面主题">
+                    <button class="theme-opt" type="button" data-theme="light" role="radio" aria-checked="true">
+                      <span class="theme-chip theme-chip-light"></span>浅色
+                    </button>
+                    <button class="theme-opt" type="button" data-theme="dark" role="radio" aria-checked="false">
+                      <span class="theme-chip theme-chip-dark"></span>深色
+                    </button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">界面动效</div>
+                    <div class="sr-desc">左栏聚光追踪、视图切换与悬停过渡；关掉后界面更安静，也更省电</div>
+                  </div>
+                  <button id="motionSwitch" class="sw" type="button" role="switch" aria-checked="true" aria-label="界面动效">
+                    <i></i>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ② 学习 -->
+            <section class="set-group">
+              <div class="set-group-title">学习</div>
+              <div class="set-panel">
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">每日目标题数</div>
+                    <div class="sr-desc">任务页按这个目标统计今日进度并自动打卡，范围 5–500 题</div>
+                  </div>
+                  <div class="stepper">
+                    <button id="goalMinus" type="button" aria-label="减少">−</button>
+                    <input id="goalInput" type="number" min="5" max="500" step="5" value="30" aria-label="每日目标题数">
+                    <button id="goalPlus" type="button" aria-label="增加">+</button>
+                  </div>
+                </div>
+
+                <div class="set-block">
+                  <div class="ov-head">
+                    <span>本机学习概览（数据来自这台电脑的记录）</span>
+                    <button id="ovToReport" class="ov-link" type="button">查看完整报告 →</button>
+                  </div>
+                  <div class="ov-grid">
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovTotal">0</div>
+                      <div class="ov-lab">累计答题</div>
+                    </div>
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovDays">0</div>
+                      <div class="ov-lab">练习天数</div>
+                    </div>
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovStreak">0</div>
+                      <div class="ov-lab">连续达标天数</div>
+                    </div>
+                  </div>
+                  <div class="ov-goal">
+                    <div class="ov-goal-bar"><div class="ov-goal-fill" id="ovGoalFill"></div></div>
+                    <span class="ov-goal-text" id="ovGoalText">今日 0 / 30 道</span>
+                  </div>
+                </div>
+
+                <p class="set-note">做题记录只增不减，保存在本机并写入安装目录的「做题记录.txt」；导出、导入与同步备份在左栏「报告」页。</p>
+              </div>
+            </section>
+
+            <!-- ③ 软件与更新 -->
+            <section class="set-group">
+              <div class="set-group-title">软件与更新</div>
+              <div class="set-panel">
+                <div class="set-hero">
+                  <div class="set-hero-ico">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                  </div>
+                  <div class="set-hero-main">
+                    <div class="set-hero-name">中考冲刺 <span class="set-ver" id="aboutVersion">测试版 V1.1.2</span></div>
+                    <div class="set-hero-desc">五科专项刷题工作台，整合数学、语文、英语、物理、化学五套专项练习；题库随软件装在本地，断网也能正常练。</div>
+                  </div>
+                </div>
+
+                <div class="setting-row upd-row" id="updLine">
+                  <div class="sr-main">
+                    <div class="sr-name">版本更新</div>
+                    <div class="sr-desc">向 GitHub 查询是否有新版本，有新版会下载并替换当前版本</div>
+                    <div class="upd-text" id="updText">点右侧「检查更新」开始检测</div>
+                  </div>
+                  <span id="checkDot" class="check-dot upd-dot" hidden></span>
+                  <button id="btnCheckUpdate" class="btn btn-dark btn-sm" type="button">检查更新</button>
+                </div>
+                <div class="upd-bar" id="updBar" hidden><div class="upd-fill" id="updFill"></div></div>
+
+                <button class="setting-row clickable" id="menuChangelog" type="button">
+                  <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+                  <span class="sr-main">
+                    <span class="sr-name">更新日志</span>
+                    <span class="sr-desc">每次发布对应的版本改动说明</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <!-- ④ 关于 -->
+            <section class="set-group" id="setAboutGroup">
+              <div class="set-group-title">关于</div>
+              <div class="set-panel">
+                <div class="set-block">
+                  <div class="feat-title">这套工作台能做什么（点条目展开）</div>
+                  <div class="feat-list" id="featList">
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">五科专项，按知识点拆开练</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">数学、语文、英语、物理、化学各自按知识点分专项。语文与数理化每科分四档难度，同一专项从基础逐档练到压轴。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">选完先「提交」，再判对错</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">选中选项不会立刻判分，必须点「提交」才判定，点错也来得及改。判定之后才会出现「下一题」，避免手滑连点。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">答完立刻给答案、过程与错因</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">提交后公布正确答案与完整解题过程，并指出这道题错在哪一步，方便对照自己的思路找问题。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">记录写进本地文件，清了浏览器也不丢</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">每做完一题，练习数、正确率、考点掌握与操作记录同步更新，同时写进安装目录的「做题记录.txt」，换浏览器或清理缓存都还在。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">离线可用，更新只查 GitHub</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">题库随软件装在本地，断网也能正常练。想知道有没有新版，点上面的「检查更新」即可，不会自动装。</div>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="set-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
+
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">版本信息</div>
+                    <div class="sr-desc">反馈问题时贴这串，能直接定位到版本</div>
+                  </div>
+                  <button id="btnCopyVer" class="btn btn-ghost btn-sm" type="button">复制版本信息</button>
+                </div>
+
+                <div class="douyin-card" id="douyinCard" role="button" tabindex="0">
+                  <div class="douyin-ico">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 17V5l8-2v12"></path>
+                      <circle cx="6.6" cy="17.4" r="2.5"></circle>
+                      <circle cx="14.6" cy="15.4" r="2.5"></circle>
+                    </svg>
+                  </div>
+                  <div class="douyin-main">
+                    <div class="douyin-name">抖音 <b>@一只想飞的猫</b></div>
+                    <div class="douyin-sub">点一下复制昵称，并在浏览器打开抖音搜索</div>
+                  </div>
+                  <span class="douyin-go">去看看</span>
+                </div>
+
+                <div class="set-foot">
+                  <button id="btnBackHome" class="btn btn-ghost" type="button">返回首页</button>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 更新日志页 -->
+      <section id="view-changelog" class="view">
+        <div class="page">
+          <h2 class="page-title">更新日志</h2>
+          <p class="page-sub">每次更新对应的版本说明</p>
+          <div class="changelog-card">
+            <div class="changelog-head">
+              <div class="about-symbol">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 6h13M8 12h13M8 18h13"></path>
+                  <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+                </svg>
+              </div>
+              <h2>更新日志</h2>
+            </div>
+            <p class="changelog-sub">当前版本：<b id="clCurVer">build70 · 迭代70</b></p>
+            <ul class="changelog-list" id="changelogList"></ul>
+            <div class="about-actions" style="margin-top:14px;">
+              <button id="btnBackHome2" class="btn btn-ghost" type="button">返回首页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 更新确认对话框 -->
+<div id="updateModal" class="zkm-mask" hidden>
+  <div class="zkm-dialog">
+    <h3>发现新版本，是否更新？</h3>
+    <p>检测到新的版本文件，更新后将展示最新界面。</p>
+    <div class="zkm-btns">
+      <button class="zkm-btn no" id="updateNo" type="button">否</button>
+      <button class="zkm-btn yes" id="updateYes" type="button">是</button>
+    </div>
+  </div>
+</div>
+<!-- 更新进度条（不可关闭） -->
+<div id="progressOverlay" class="zkm-mask" hidden>
+  <div class="zkm-dialog zkm-progress">
+    <h3>正在更新</h3>
+    <div class="zkm-progress-wrap">
+      <div class="zkm-progress-track"><div class="zkm-progress-bar" id="progressBar"></div></div>
+      <div class="zkm-progress-text" id="progressText">0%</div>
+      <div class="zkm-progress-tip" id="progressTip">正在下载并安装更新…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 直接双击 index.html 打开（file://）时不启动主程序，只留启动提示 */
+  if (document.documentElement.className.indexOf("no-bat") >= 0) return;
+
+  /* ================= 工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function loadJSON(key, def) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : def; } catch (e) { return def; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 忽略 */ }
+  }
+
+  /* ================= 版本号：由构建常量统一确定，所有浏览器/账户显示完全一致 ================= */
+  var K_VER = "zkcz_version_v1";
+  /* 版本号改为「构建号 + 迭代次数」：build 每次发布 +1，迭代次数与构建号同步推进。
+   * 与旧的三段数字版号（1.000.150）相比，用户一眼就能看出这是第几次迭代 */
+  function versionStr() { return "build" + ZK_BUILD + " · 迭代" + ZK_ITER; }
+  /* 关于页展示的对外版本号：只在发布新版本时改这一行（第二个小数点后随机加 1–9，满 10 进位） */
+  var ABOUT_VERSION = "1.1.2";
+  /* 构建号：每推出版本更新时 +1，新文件首次打开即递增一次版本号 */
+  var ZK_BUILD = 84;
+  var ZK_ITER = 84;
+  /* 本次推出的真实时间（部署时刻写入；更新日志与本地版本记录均以此为准） */
+  var ZK_PUSH_AT = "2027-01-01 08:00";
+  function loadVersion() {
+    /* 纯读取：返回当前已生效的版本号（无副作用） */
+    var v = loadJSON(K_VER, null);
+    return (v && v.str) ? v.str : versionStr();
+  }
+  function pushAt() {
+    /* 当前已生效版本的推出时间（先同步数据后写入，与更新日志时间一致） */
+    var v = loadJSON(K_VER, null);
+    return (v && v.pushAt) || ZK_PUSH_AT;
+  }
+  /* 页面启动时执行版本状态机：
+   * - 首次使用：生成初始版本号并登记
+   * - 检测到新版本文件且用户未确认：保持上一版本界面（不递增、不应用），仅亮红点
+   * - 检测到新版本且用户已确认（重启后）：应用新版本并随机递增 1–9
+   * - 无新版本：每日首次打开随机递增 1–9，其余时间不变 */
+  function initVersion() {
+    var v = loadJSON(K_VER, null);
+    var t = today();
+    var target = versionStr();
+    if (!v) {
+      /* 首次使用（新开浏览器/新环境）：直接以构建常量为准，与其他浏览器保持一致 */
+      v = { str: target, date: t, pushAt: ZK_PUSH_AT, build: ZK_BUILD, pending: 0 };
+    } else {
+      /* 版本号以构建常量为唯一来源：本地记录一律对齐成同一个字符串，
+       * 修复不同浏览器/不同账户各自随机递增、显示版本号各不相同的问题 */
+      v.str = target;
+      v.date = t;
+      if ((v.build || 0) !== ZK_BUILD) {
+        /* 构建号与当前版本不一致（含版本号回退）时直接对齐，版本号仍由常量决定 */
+        v.build = ZK_BUILD;
+        v.pushAt = ZK_PUSH_AT;
+        v.pending = 0;
+      }
+      /* pending 为空时保持上一版本界面、仅亮红点，等待用户走「检查更新」流程 */
+    }
+    saveJSON(K_VER, v);
+    return v;
+  }
+  /* 是否存在未确认的新版本（红点提示条件） */
+  function hasPendingUpdate() {
+    var v = loadJSON(K_VER, null);
+    return !!(v && (v.build || 0) < ZK_BUILD && !v.pending);
+  }
+  function refreshUpdateDot() {
+    /* 红点标记在设置菜单的「检查更新」项上（发布新版本时显示） */
+    var d = $("checkDot");
+    if (d) d.hidden = !hasPendingUpdate();
+    applyVersionUI();
+  }
+
+  /* ================= 学习记录统计（四科累计题数） ================= */
+  function renderLearnStats() {
+    var list = loadJSON(K_REC, []);
+    var stat = { math: 0, chinese: 0, english: 0, physics: 0, chemistry: 0 };
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var n = parseInt(r.count, 10) || 0;
+      var sub = String(r.sub || "");
+      if (sub.indexOf("数学") >= 0) stat.math += n;
+      else if (sub.indexOf("语文") >= 0) stat.chinese += n;
+      else if (sub.indexOf("物理") >= 0) stat.physics += n;
+      else if (sub.indexOf("化学") >= 0) stat.chemistry += n;
+      else stat.english += n;
+    }
+    /* 专项页每做一题就把累计答题写进自己的进度存储，而操作记录要等一组做完才登记一次，
+       于是还没点「结束并看总结」时左栏学习记录会一直是 0，看上去像"根本没记录"。
+       这里把两边取较大值，学习记录始终与专项页里显示的累计答题数一致。 */
+    var _pt = profileTotals();
+    stat.math = Math.max(stat.math, _pt.math);
+    stat.physics = Math.max(stat.physics, _pt.physics);
+    stat.chemistry = Math.max(stat.chemistry, _pt.chemistry);
+    putCnt("cntMath", stat.math);
+    putCnt("cntChinese", stat.chinese);
+    putCnt("cntEnglish", stat.english);
+    putCnt("cntPhysics", stat.physics);
+    putCnt("cntChemistry", stat.chemistry);
+    var total = stat.math + stat.chinese + stat.english + stat.physics + stat.chemistry;
+    $("cntTotal").textContent = total >= 10000 ? total.toLocaleString("en-US") : String(total);
+    $("cntTotal").title = total.toLocaleString("en-US") + " 道题";
+    if (typeof refreshShellData === "function") { try { refreshShellData(); } catch (e0) {} }
+  }
+  /* 四位数以上自动缩小字号、十万以上改用「万」，保证数字始终留在卡片边框内 */
+  function putCnt(id, n) {
+    var el = $(id);
+    if (!el) return;
+    var v = parseInt(n, 10) || 0;
+    var txt;
+    if (v >= 100000) txt = (v / 10000).toFixed(1).replace(/\.0$/, "") + "万";
+    else if (v >= 10000) txt = v.toLocaleString("en-US");
+    else txt = String(v);
+    el.textContent = txt;
+    el.title = v.toLocaleString("en-US") + " 道题";
+    el.classList.remove("lg", "xl");
+    if (txt.length >= 7) el.classList.add("xl");
+    else if (txt.length >= 5) el.classList.add("lg");
+  }
+  /* 界面版本化：未确认更新前渲染上一版本界面（隐藏学习记录），确认更新后展示新界面 */
+  function applyVersionUI() {
+    var old = hasPendingUpdate();
+    document.body.classList.toggle("zk-old", old);
+    renderUpdateCard();
+  }
+  /* 左栏「本次更新」卡片：更新后展示最新版本号与本次更新的修复/新增内容（未确认更新前隐藏） */
+  function renderUpdateCard() {
+    var el = $("updateCard");
+    if (!el) return;
+    if (hasPendingUpdate()) { el.hidden = true; el.innerHTML = ""; return; }
+    var v = loadJSON(K_VER, null);
+    var ver = (v && v.str) ? v.str : "";
+    /* 取 build 最大的条目，避免新条目写在数组其他位置后侧栏提示旧内容 */
+    var top = null;
+    for (var ti = 0; ti < (CHANGELOGS || []).length; ti++) {
+      var tc = CHANGELOGS[ti];
+      if (!top || (tc.b || tc.build || 0) > (top.b || top.build || 0)) top = tc;
+    }
+    if (!top) { el.hidden = true; el.innerHTML = ""; return; }
+    var html = '<div class="uc-head"><b>' + esc(ver) + "</b><i>" + esc(top.t || top.title) + "</i></div><ul class='uc-list'>";
+    (top.items || []).forEach(function (it) { html += "<li>" + esc(it) + "</li>"; });
+    html += "</ul>";
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
+  /* ================= 视图切换 ================= */
+  var VIEWS = ["view-home", "view-app", "view-task", "view-report", "view-settings", "view-changelog"];
+  var SUB_META = {
+    math:    { name: "中考数学专项练习", frame: "frameMath" },
+    chinese: { name: "中考语文专项练习", frame: "frameChinese" },
+    english: { name: "中考英语专项练习", frame: "frameEnglish" },
+    physics: { name: "中考物理专项练习", frame: "framePhysics" },
+    chemistry: { name: "中考化学专项练习", frame: "frameChemistry" },
+  };
+  var loaded = {};
+  function setNav(view) {
+    document.querySelectorAll(".nav-item").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-view") === view);
+    });
+  }
+  var NAV_OF_VIEW = {
+    "view-home": "home", "view-app": "home", "view-task": "task", "view-report": "report",
+    "view-settings": "settings", "view-changelog": "settings"
+  };
+  function showView(id) {
+    VIEWS.forEach(function (v) {
+      var el = $(v);
+      if (el) el.classList.toggle("active", v === id);
+    });
+    setNav(NAV_OF_VIEW[id] || "home");
+    if (id === "view-home") { try { renderHome(); } catch (e) {} }
+    if (id === "view-task") { try { renderTask(); } catch (e) {} }
+    if (id === "view-report") { try { renderReport(); } catch (e) {} }
+    if (id === "view-settings") { try { renderSettings(); } catch (e) {} try { renderAboutOverview(); } catch (e) {} }
+    var host = $(id);
+    if (host) { try { host.scrollTop = 0; } catch (e2) {} }
+  }
+  function goHome() { showView("view-home"); }
+  /* 页面加载后立即预加载三个学科应用（后台加载不阻塞首页渲染），
+   * 点击板块时秒级切换，无需再等待应用加载（原首次点击才加载，数学页约 10 秒延迟） */
+  function preloadFrames() {
+    Object.keys(SUB_META).forEach(function (k) {
+      if (loaded[k]) return;
+      var f = $(SUB_META[k].frame);
+      /* 带版本参数，避免更新后浏览器仍用旧缓存里的子页 */
+      f.setAttribute("src", f.getAttribute("data-src") + "?v=" + encodeURIComponent("b" + ZK_BUILD + "." + ZK_ITER));
+      loaded[k] = true;
+    });
+  }
+  /* 记录变了以后，标记各科页面为「待刷新」；下次点进这一科时再单独重载，避免一次刷五个大页面 */
+  var frameDirty = {};
+  function markFramesDirty() { Object.keys(SUB_META).forEach(function (k) { frameDirty[k] = true; }); }
+  function reloadFrame(k) {
+    var meta = SUB_META[k];
+    if (!meta) return;
+    var f = $(meta.frame);
+    if (!f) return;
+    f.setAttribute("src", f.getAttribute("data-src") + "?v=" + encodeURIComponent("b" + ZK_BUILD + "." + ZK_ITER) + "&r=" + Date.now());
+    loaded[k] = true;
+  }
+  function openSubject(sub) {
+    var meta = SUB_META[sub];
+    if (!meta) return;
+    /* 记录有变化（比如自动刷题在另一个标签页做了题）就先重载这一科的页面，
+       这样进去看到的「累计答题 / 正确率」是最新的，不用手动刷新整个工作台 */
+    if (frameDirty[sub]) { frameDirty[sub] = false; reloadFrame(sub); }
+    Object.keys(SUB_META).forEach(function (k) {
+      $(SUB_META[k].frame).hidden = (k !== sub);
+    });
+    homeSelected = sub;
+    showView("view-app");
+  }
+  /* 「关于」已并入设置页：跳过去并滚到那张卡 */
+  function openAbout() {
+    var av = $("aboutVersion");
+    if (av) av.textContent = "测试版 V" + ABOUT_VERSION;
+    showView("view-settings");
+    try { renderAboutOverview(); } catch (e) {}
+    var card = $("setAboutGroup");
+    if (card) {
+      var host = $("view-settings");
+      if (host) host.scrollTop = card.offsetTop - 12;
+    }
+  }
+
+  document.querySelectorAll(".nav-item").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-view");
+      if (v === "home") { goHome(); return; }
+      if (v === "task") { showView("view-task"); return; }
+      if (v === "report") { showView("view-report"); return; }
+      if (v === "settings") { showView("view-settings"); return; }
+    });
+  });
+  $("brandHome").addEventListener("click", goHome);
+
+  /* ===== 设置页里的「更新日志」 ===== */
+  /* 检查更新入口只有设置页「版本与更新」卡里的那一个按钮（下面那段 GitHub 流程） */
+
+  /* ===== 关于页 · 检查更新（连 GitHub，下载完自动替换旧版本） ===== */
+  (function () {
+    var btn = $("btnCheckUpdate");
+    if (!btn) return;
+    var txt = $("updText");
+    var bar = $("updBar");
+    var fill = $("updFill");
+    var busy = false;
+    var mb = function (n) { return (Math.max(0, Number(n) || 0) / 1048576).toFixed(1) + " MB"; };
+
+    function setText(s, cls) {
+      if (!txt) return;
+      txt.textContent = s;
+      txt.className = "upd-text" + (cls ? " " + cls : "");
+    }
+    function setPct(p) {
+      if (bar) bar.hidden = false;
+      if (fill) fill.style.width = Math.max(0, Math.min(100, Number(p) || 0)) + "%";
+    }
+
+    if (typeof window.zkUpdate === "undefined") {
+      btn.addEventListener("click", function () {
+        setText("当前是网页版，不能自己替换安装包；请到 GitHub 下载新版安装程序。", "warn");
+      });
+      return;
+    }
+
+    window.zkUpdate.onProgress(function (pct, got, total, speed) {
+      setPct(pct || 0);
+      var sp = speed && speed > 0 ? " · " + (speed / 1048576).toFixed(1) + " MB/s" : "";
+      if (pct === null || typeof pct === "undefined") {
+        setText("正在下载安装包… " + mb(got) + sp);
+      } else {
+        setText("正在下载新版本… " + pct + "%" + (total ? "（" + mb(got) + " / " + mb(total) + "）" : "") + sp);
+      }
+    });
+
+    btn.addEventListener("click", async function () {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      if (bar) bar.hidden = true;
+      if (fill) fill.style.width = "0%";
+      setText("正在向 GitHub 查询最新版本…");
+      try {
+        var r = await window.zkUpdate.check();
+        if (!r || !r.ok) {
+          setText("检查失败：" + ((r && r.error) || "网络不可用") + "。请确认网络后再试。", "err");
+          return;
+        }
+        if (!r.hasUpdate) {
+          setText("已是最新版本（V" + r.current + "），无需更新。", "ok");
+          return;
+        }
+        setText("发现新版本 V" + r.latest + "（当前 V" + r.current + "），开始下载…", "warn");
+        var d = await window.zkUpdate.download();
+        if (!d || !d.ok) {
+          setText("下载失败：" + ((d && d.error) || "未知原因"), "err");
+          return;
+        }
+        if (d.noUpdate) {
+          setText("已是最新版本（V" + r.current + "），无需更新。", "ok");
+          return;
+        }
+        setPct(100);
+        setText("下载完成，正在关闭软件并安装 V" + (d.latest || r.latest) + "…装好后会自动重新打开。", "ok");
+        var ret = await window.zkUpdate.install();
+        if (!ret || !ret.ok) {
+          setText("安装没能启动：" + ((ret && ret.error) || "未知原因") + "，可到 GitHub 手动下载安装包。", "err");
+        }
+      } catch (e) {
+        setText("更新出错：" + ((e && e.message) || e), "err");
+      } finally {
+        busy = false;
+        btn.disabled = false;
+      }
+    });
+  })();
+  $("menuChangelog").addEventListener("click", function () {
+    renderChangelog();
+    showView("view-changelog");
+  });
+  $("btnBackHome").addEventListener("click", goHome);
+  if ($("btnBackHome2")) $("btnBackHome2").addEventListener("click", goHome);
+
+  /* 复制文本到剪贴板：优先 Clipboard API，拿不到权限就退回 textarea 方案 */
+  function copyPlainText(t) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = t;
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e2) {}
+        document.body.removeChild(ta);
+        try { var sel = window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e4) {}
+        return !!ok;
+      } catch (e3) { return false; }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallback(); });
+      }
+    } catch (e1) {}
+    return Promise.resolve(fallback());
+  }
+
+  /* ===== 关于页 · 本机学习概览（全部读真实记录） ===== */
+  function aboutOverview() {
+    var stat = (typeof homeStats === "function") ? (homeStats() || {}) : {};
+    var total = 0;
+    SUB_ORDER.forEach(function (k) { total += stat[k] || 0; });
+    var t = { today: 0, streak: 0, total: 0 };
+    try { t = taskData() || t; } catch (e) {}
+    if ((t.total || 0) > total) total = t.total;
+    var days = {};
+    loadJSON(K_REC, []).forEach(function (r) { if (r) days[dayKeyOf(r.ts)] = 1; });
+    return { total: total, today: t.today || 0, streak: t.streak || 0, days: Object.keys(days).length, goal: getGoal() };
+  }
+  function renderAboutOverview() {
+    if (!$("ovTotal")) return;
+    var d = aboutOverview();
+    $("ovTotal").textContent = fmtNum(d.total);
+    $("ovDays").textContent = d.days;
+    $("ovStreak").textContent = d.streak;
+    var pct = Math.min(100, Math.round((d.today / d.goal) * 100));
+    if ($("ovGoalFill")) $("ovGoalFill").style.width = pct + "%";
+    if ($("ovGoalText")) {
+      $("ovGoalText").textContent = d.today >= d.goal
+        ? "今日 " + d.today + " / " + d.goal + " 道，目标已达成"
+        : "今日 " + d.today + " / " + d.goal + " 道";
+    }
+  }
+  if ($("ovToReport")) $("ovToReport").addEventListener("click", function () { showView("view-report"); });
+
+  /* ===== 关于页 · 界面动效开关（关掉后全站过渡与左栏光斑停用，选择会记住） ===== */
+  var K_MOTION = "zkcfg_motion";
+  function motionOn() { return loadJSON(K_MOTION, true) !== false; }
+  function applyMotion() {
+    var on = motionOn();
+    document.body.classList.toggle("zk-motion-off", !on);
+    var sw = $("motionSwitch");
+    if (sw) sw.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  if ($("motionSwitch")) {
+    $("motionSwitch").addEventListener("click", function () {
+      saveJSON(K_MOTION, !motionOn());
+      applyMotion();
+    });
+  }
+
+  /* ===== 设置页 · 界面主题（浅色 / 深色，选择会记住） ===== */
+  var K_THEME = "zkcfg_theme";
+  function themeName() {
+    var v = loadJSON(K_THEME, null);
+    return v === "dark" ? "dark" : "light";
+  }
+  function applyTheme(name, animate) {
+    var dark = name === "dark";
+    if (animate) {
+      document.body.classList.add("theme-trans");
+      setTimeout(function () { document.body.classList.remove("theme-trans"); }, 360);
+    }
+    document.body.classList.toggle("zk-dark", dark);
+    document.documentElement.setAttribute("data-zk-theme", dark ? "dark" : "light");
+    document.querySelectorAll(".theme-opt").forEach(function (b) {
+      b.setAttribute("aria-checked", b.getAttribute("data-theme") === (dark ? "dark" : "light") ? "true" : "false");
+    });
+  }
+  function setTheme(name) {
+    saveJSON(K_THEME, name === "dark" ? "dark" : "light");
+    applyTheme(name, true);
+  }
+  document.querySelectorAll(".theme-opt").forEach(function (b) {
+    b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme")); });
+  });
+
+  /* ===== 关于页 · 一键复制版本信息 ===== */
+  if ($("btnCopyVer")) {
+    $("btnCopyVer").addEventListener("click", function () {
+      var txt = "Deng-Yx Workstation 测试版 V" + ABOUT_VERSION + " · build" + ZK_BUILD
+        + " · 五科专项刷题工作台（Windows 桌面版）";
+      copyPlainText(txt).then(function (ok) {
+        if (window.zkAlert) window.zkAlert((ok ? "已复制：" : "请手动复制：") + "\n" + txt, "版本信息");
+      });
+    });
+  }
+
+  /* ===== 关于页 · 功能一览：点条目展开，同时只展开一条 ===== */
+  (function initAboutFeats() {
+    var list = $("featList");
+    if (!list) return;
+    list.addEventListener("click", function (e) {
+      var head = (e.target && e.target.closest) ? e.target.closest(".feat-head") : null;
+      if (!head) return;
+      var item = head.parentNode;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(list.querySelectorAll(".feat-item"), function (it) {
+        it.classList.remove("open");
+        var h = it.querySelector(".feat-head");
+        if (h) h.setAttribute("aria-expanded", "false");
+      });
+      if (!wasOpen) {
+        item.classList.add("open");
+        head.setAttribute("aria-expanded", "true");
+      }
+    });
+  })();
+
+  /* ===== 关于页 · 抖音：复制昵称并打开抖音搜索页 ===== */
+  (function initDouyinCard() {
+    var card = $("douyinCard");
+    if (!card) return;
+    var NAME = "一只想飞的猫";
+    function go() {
+      var url = "https://www.douyin.com/search/" + encodeURIComponent(NAME);
+      copyPlainText(NAME).then(function (ok) { return !!ok; }, function () { return false; }).then(function (ok) {
+        try { window.open(url, "_blank"); } catch (e) {}
+        if (ok) {
+          if (window.zkAlert) window.zkAlert("已复制抖音昵称「@" + NAME + "」。\n同时在浏览器里打开了抖音搜索页，搜索框里填的就是这个账号。", "抖音");
+        } else if (window.zkPrompt) {
+          window.zkPrompt("已在浏览器打开抖音搜索页。剪贴板没取到权限，这串昵称可以直接选中后按 Ctrl+C 复制：", NAME, "抖音");
+        } else if (window.zkAlert) {
+          window.zkAlert("已在浏览器打开抖音搜索页，昵称是「@" + NAME + "」。", "抖音");
+        }
+      });
+    }
+    card.addEventListener("click", go);
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  })();
+
+  /* ================= 更新日志 ================= */
+  var CHANGELOGS = [
+    {
+      build: 84,
+      title: "V1.1.2 · 更新日志序号改为从 1 起",
+      items: [
+        "更新日志每条左边的序号不再显示 build 编号，改成从 1 开始依次排列，最新一条是「更新 1」，往下依次是更新 2、更新 3……",
+        "序号按实际显示的条目自动算，被跳过的条目不占号，编号始终连续",
+        "「当前版本：buildXX · 迭代XX」那行仍显示真实 build，日志内容与更新链路没有改动"
+      ]
+    },
+    {
+      build: 83,
+      title: "V1.1.1 · 安装包下载提速：多源分流 + 32 段并发 + 官方摘要校验",
+      items: [
+        "下载前先给「GitHub 直连」和两条公共镜像各试跑 256KB，只留下速度接近的源，再把安装包切成 32 段分摊到这些源同时下载",
+        "某一段下载失败会自动换到下一个源重试，最多 5 次；全部失败退回单连接下载，不会卡死",
+        "本机实测：单连接 0.033 MB/s → 多源并发 0.11～0.21 MB/s，118 MB 的安装包从一小时级别降到约 18 分钟；瓶颈在国际链路总带宽，段数再加也不再变快",
+        "下载完拿 GitHub 官方 sha256 摘要核对，对不上就删除重下——走公共镜像也能确认文件没被改动过",
+        "进度文字里带实时速度（· x.x MB/s）；题库、判分、错因、做题记录与答题流程没有改动"
+      ]
+    },
+    {
+      build: 82,
+      title: "V1.1.0 · 安装包下载提速，更新日志只留近三个版本",
+      items: [
+        "下载安装包改成多段并发：把一百多兆的包切成 16 段同时下载，本机实测 0.033 MB/s 提到 0.082 MB/s，约 2.5 倍",
+        "分段被服务器拒绝或中途出错时，会自动退回原来的单连接下载，不会卡死；单个分段断线最多自动重试 3 次",
+        "进度条照旧显示百分比与已下载大小，速度会在进度文字里一并显示",
+        "更新日志从此只保留近三个版本和本版，不再堆一长串历史 build",
+        "题库、判分、错因、做题记录与答题流程没有改动"
+      ]
+    },
+    {
+      build: 81,
+      title: "V1.0.9 · 版本号推进，更新链路整条跑通",
+      items: [
+        "对外版本号从「测试版 V1.0.8」推进到「测试版 V1.0.9」，安装包版本号同步改成 1.0.9",
+        "GitHub 的 v1.0.9 带上了真安装包：1.0.8 点「检查更新」会看到「发现新版本 V1.0.9」，随后自动下载、自动装到原目录、自动重启",
+        "更新时先把 做题记录.txt 与 做题记录_备份.json 备份到临时目录，装完回拷，记录不会丢"
+      ]
+    }
+  ];
+  /* 日志条目字段兼容：老条目写 b/t/d/tags，近几版写成 build/title/items，统一成渲染用的 b/t */
+  (function () {
+    for (var i = 0; i < CHANGELOGS.length; i++) {
+      var c = CHANGELOGS[i];
+      if (c.b == null) c.b = c.build;
+      if (c.t == null) c.t = c.title || "";
+      if (c.d == null) c.d = "";
+      if (!c.tags || !c.tags.length) c.tags = ["new"];
+    }
+  })();
+  function renderChangelog() {
+    var list = $("changelogList");
+    if (!list) return;
+    $("clCurVer").textContent = loadVersion() + " · 推出 " + pushAt();
+    /* 未确认更新（旧版模式）：只展示已生效版本及以前的日志，隐藏新版本条目 */
+    var shownBuild = 999999;
+    if (hasPendingUpdate()) {
+      var v = loadJSON(K_VER, null);
+      if (v) shownBuild = (v.build || 0);
+    }
+    var html = "";
+    /* 按 build 降序展示：新条目无论写在数组哪一段，都排在日志最上面 */
+    var ordered = CHANGELOGS.slice().sort(function (x, y) { return (y.b || 0) - (x.b || 0); });
+    var shownNo = 0;
+    for (var i = 0; i < ordered.length; i++) {
+      var c = ordered[i];
+      if (c.b > shownBuild) continue;
+      shownNo += 1;
+      var tags = "";
+      for (var j = 0; j < (c.tags || []).length; j++) {
+        var cls = c.tags[j] === "fix" ? "fix" : (c.tags[j] === "new" ? "new" : "opt");
+        var lab = c.tags[j] === "fix" ? "修复" : (c.tags[j] === "new" ? "新增" : "优化");
+        tags += '<span class="cl-tag ' + cls + '">' + lab + '</span>';
+      }
+      var items = "";
+      for (var k = 0; k < c.items.length; k++) items += "<li>" + esc(c.items[k]) + "</li>";
+      /* 最新一条的时间运行时取自真实推出时间，保证与本地版本号、推出版本一致 */
+      var dStr = (c.b === ZK_BUILD) ? pushAt() : c.d;
+      html += '<li class="changelog-item"><div class="cl-ver"><span class="cl-title">' + tags + '更新 ' + shownNo + ' · ' + c.t + '</span><span class="cl-date">' + dStr + '</span></div><ul>' + items + '</ul></li>';
+    }
+    list.innerHTML = html;
+    list.scrollTop = 0;
+  }
+
+  /* ================= 更新流程：红点 → 确认 → 不可关闭进度条 → 重启 ================= */
+  $("updateNo").addEventListener("click", function () {
+    $("updateModal").hidden = true;
+  });
+  $("updateYes").addEventListener("click", function () {
+    $("updateModal").hidden = true;
+    startUpdateProgress();
+  });
+  var ZK_PGR_MS = 100;    /* 进度条每 0.1 秒增加 1%（0 → 100 约 10 秒） */
+  var updateTimer = null;
+  function startUpdateProgress() {
+    if (updateTimer) { clearInterval(updateTimer); updateTimer = null; }
+    var ov = $("progressOverlay");
+    var bar = $("progressBar");
+    var txt = $("progressText");
+    var tip = $("progressTip");
+    if (ov) ov.hidden = false;
+    var pct = 0;
+    if (bar) bar.style.width = "0%";
+    if (txt) txt.textContent = "0%";
+    if (tip) tip.textContent = "正在下载并安装更新…";
+    updateTimer = setInterval(function () {
+      pct++;
+      if (pct > 100) { if (updateTimer) { clearInterval(updateTimer); updateTimer = null; } return; }
+      if (bar) bar.style.width = pct + "%";
+      if (txt) txt.textContent = pct + "%";
+      if (pct >= 100) {
+        if (updateTimer) { clearInterval(updateTimer); updateTimer = null; }
+        /* 标记更新完成：重启后应用新版本 */
+        var v = loadJSON(K_VER, null) || { str: versionStr(), date: today(), build: 0, pending: 0 };
+        v.pending = 1;
+        saveJSON(K_VER, v);
+        if (tip) tip.textContent = "更新完成，正在重启…";
+        /* 关闭界面并重启 */
+        document.body.style.visibility = "hidden";
+        setTimeout(function () { location.reload(); }, 900);
+      }
+    }, ZK_PGR_MS);
+  }
+  /* 进度条不可关闭：拦截 Esc 等按键 */
+  document.addEventListener("keydown", function (e) {
+    try {
+      var ov = $("progressOverlay");
+      if (ov && !ov.hidden && (e.key === "Escape" || e.keyCode === 27)) { e.preventDefault(); }
+    } catch (err) {}
+  });
+
+
+  /* ================= 操作记录 ================= */
+  var K_REC = "zkcz_oprecords";
+  var K_REC_BAK = "zkcz_oprecords_bak";
+  var K_REC_BAK2 = "zkcz_oprecords_bak2";
+  var K_WHO = "zkcz_who";
+  var K_LASTEXP = "zkcz_lastexp";
+  var seen = {};
+  /* ===== 记录备份与自动恢复：防止数据意外丢失/被覆盖，只增不减 ===== */
+  /* 昵称规范化：去掉包裹引号；历史脏数据里曾把界面提示文案（含「本次更新」）写成昵称，统一归为「我」 */
+  function normWho(w) {
+    var s = String(w == null ? "" : w);
+    s = s.replace(/^[\s"'“”‘’]+/, "").replace(/[\s"'“”‘’]+$/, "");
+    if (!s) return "我";
+    if (s.indexOf("本次更新") >= 0 || s.indexOf("更新：") >= 0) return "我";
+    return s;
+  }
+  function recKey(r) {
+    var ts = Math.round((parseFloat(r.ts) || 0) / 1000);
+    return normWho(r.who) + "|" + (r.sub || "") + "|" + (r.type || "") + "|" + (r.count || "") + "|" + ts;
+  }
+  function mergeUnique(a, b) {
+    var seen = {}, out = [];
+    (a || []).forEach(function (r) { if (r) { var k = recKey(r); if (!seen[k]) { seen[k] = 1; out.push(r); } } });
+    (b || []).forEach(function (r) { if (r) { var k = recKey(r); if (!seen[k]) { seen[k] = 1; out.push(r); } } });
+    return out;
+  }
+  /* 取最长的一份（不做删减）：主记录与两份备份谁最长就用谁 */
+  function longestOf(list) {
+    var best = [];
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a && a.length && (!best.length || a.length > best.length)) best = a;
+    }
+    return best;
+  }
+  function backupRecords() {
+    /* 双镜像备份：每份都写成当前已知最长的记录，某次写入变短时备份不会被一起冲掉 */
+    try {
+      var cur = loadJSON(K_REC, []);
+      if (!cur.length) return;
+      var bak = loadJSON(K_REC_BAK, []);
+      var bak2 = loadJSON(K_REC_BAK2, []);
+      var keep = longestOf([cur, bak, bak2]);
+      saveJSON(K_REC_BAK, keep);
+      saveJSON(K_REC_BAK2, keep);
+    } catch (e) {}
+  }
+  /* 打开页面时执行：主记录比任一份备份短（或为空）就用最长的那份补回，随后刷新两份备份 */
+  function restoreRecords() {
+    try {
+      var cur = loadJSON(K_REC, []);
+      var bak = loadJSON(K_REC_BAK, []);
+      var bak2 = loadJSON(K_REC_BAK2, []);
+      var keep = longestOf([cur, bak, bak2]);
+      if (keep.length > cur.length) { saveJSON(K_REC, keep); cur = keep; }
+      if (cur.length) { saveJSON(K_REC_BAK, cur); saveJSON(K_REC_BAK2, cur); }
+    } catch (e) {}
+  }
+  /* ===== 学习记录与专项页对齐：专项进度兜底统计 + 差额补条 =====
+   * 各学科专项页每做一题就把累计答题写进自己的进度存储（zkcz_*_profile_v1 的 total），
+   * 而操作记录只在「结束并看总结」时才登记一次。做完几题就退出时，
+   * 左栏学习记录还是 0、做题记录.txt 也是空的，看起来像根本没记录。
+   * 这里直接读各学科进度里的累计答题数，与操作记录差额补齐（只补差额，不重复累加）。 */
+  var K_PROF = { math: "zkcz_math_profile_v1", physics: "zkcz_phy_profile_v1", chemistry: "zkcz_chm_profile_v1" };
+  var PROF_SUB = { math: "中考数学专项练习", physics: "中考物理专项练习", chemistry: "中考化学专项练习" };
+  function profTotal(key) {
+    try {
+      var o = loadJSON(key, null);
+      if (!o) return 0;
+      var n = parseInt(o.total, 10) || 0;
+      return n > 0 ? n : 0;
+    } catch (e) { return 0; }
+  }
+  /* 各学科专项页里的累计答题数（语文/英语有自己的记录上报，不走这份进度存储） */
+  function profileTotals() {
+    return { math: profTotal(K_PROF.math), physics: profTotal(K_PROF.physics), chemistry: profTotal(K_PROF.chemistry) };
+  }
+  function countOfSub(list, name) {
+    var t = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].sub || "") === name) t += parseInt(list[i].count, 10) || 0;
+    }
+    return t;
+  }
+  function sameDayTs(a, b) {
+    var x = new Date(a || 0), y = new Date(b || 0);
+    return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+  }
+  /* 差额补登记：专项页累计 N 题、操作记录里这一科只有 M 题，就补一条 N-M 的进展记录。
+     记录只追加、不改写旧条目：随便改写历史条目会在「做题记录.txt」的合并里产生两条计数，
+     合计题数就会大于实际做题数。 */
+  function syncProgressRecords() {
+    var pt = profileTotals();
+    var list = loadJSON(K_REC, []);
+    var changed = false;
+    var now = Date.now();
+    for (var k in PROF_SUB) {
+      if (!PROF_SUB.hasOwnProperty(k)) continue;
+      var name = PROF_SUB[k];
+      var done = pt[k] || 0;
+      if (!done) continue;
+      var have = countOfSub(list, name);
+      if (done <= have) continue;
+      list.push({ who: whoName(), sub: name, type: "专项练习", count: done - have, ts: now });
+      changed = true;
+    }
+    if (!changed) return false;
+    saveJSON(K_REC, list);
+    backupRecords();
+    renderRecords(true);
+    renderLearnStats();
+    syncRecordsToDisk();
+    return true;
+  }
+
+  /* ===== 本地记录文件：把做题记录写进工程目录下的「做题记录.txt」 =====
+   * 浏览器不能自己往硬盘固定路径写文件，所以由随包的 server.js 代写：
+   * 双击「启动工作台.bat」后页面跑在 http://127.0.0.1:5178，这里把记录推给它。
+   * 直接用 file:// 双击 index.html 时推不出去，静默跳过，其余功能不受影响。 */
+  var K_LOCAL_API = "http://127.0.0.1:5178";
+  var localSvcOk = null;   /* null=还没试过，true=记录服务在跑，false=没开 */
+  function setRecFileStatus(kind, count) {
+    var el = $("recFile");
+    if (!el) return;
+    if (kind === "ok") {
+      el.className = "rec-file ok";
+      el.textContent = "记录文件：已写入 做题记录.txt（" + (count || 0) + " 条记录）";
+    } else if (kind === "wait") {
+      el.className = "rec-file";
+      el.textContent = "记录文件：正在连接本地服务…";
+    } else {
+      el.className = "rec-file bad";
+      el.textContent = "记录文件：未连接。双击文件夹里的「启动工作台.bat」打开，才会自动写文件。";
+    }
+  }
+  function syncRecordsToDisk() {
+    var body = JSON.stringify({ app: "zkcz", savedAt: new Date().toISOString(), records: loadJSON(K_REC, []) });
+    try {
+      fetch(K_LOCAL_API + "/api/records", {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: body
+      }).then(function (r) {
+        if (!r.ok) throw new Error("bad status");
+        return r.json();
+      }).then(function (o) {
+        localSvcOk = true;
+        setRecFileStatus("ok", o && o.count);
+        refreshBackupHint();
+      })["catch"](function () {
+        localSvcOk = false;
+        setRecFileStatus("bad");
+        refreshBackupHint();
+      });
+    } catch (e) {
+      localSvcOk = false;
+      setRecFileStatus("bad");
+    }
+  }
+  function beaconRecordsToDisk() {
+    var body = JSON.stringify({ app: "zkcz", savedAt: new Date().toISOString(), records: loadJSON(K_REC, []) });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon(K_LOCAL_API + "/api/records", new Blob([body], { type: "text/plain;charset=UTF-8" }));
+    } catch (e) {}
+  }
+  var localRestoreTried = false;
+  function restoreFromDiskFile() {
+    if (localRestoreTried) return;
+    localRestoreTried = true;
+    try {
+      fetch(K_LOCAL_API + "/api/records", { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (o) {
+        localSvcOk = true;
+        if (refreshBackupHint) refreshBackupHint();
+        if (!o || !o.records || !o.records.length) return;
+        var cur = loadJSON(K_REC, []);
+        var merged = mergeUnique(cur, o.records);
+        if (merged.length > cur.length) {
+          saveJSON(K_REC, merged);
+          backupRecords();
+          renderRecords(true);
+          renderLearnStats();
+          toastMsg("已从「做题记录.txt」补回 " + (merged.length - cur.length) + " 条记录");
+        }
+      })["catch"](function () { localSvcOk = false; if (refreshBackupHint) refreshBackupHint(); });
+    } catch (e) { localSvcOk = false; if (refreshBackupHint) refreshBackupHint(); }
+  }
+  function whoName() {
+    var w = (loadJSON(K_WHO, "") || "").trim();
+    return w || "我";
+  }
+  $("whoName").value = whoName() === "我" ? "" : whoName();
+  $("whoName").addEventListener("input", function () {
+    saveJSON(K_WHO, this.value.trim());
+    renderRecords();
+
+  });
+
+  function addRecord(entry) {
+    var list = loadJSON(K_REC, []);
+    /* 与最近记录去重，避免应用重载后重复上报 */
+    for (var i = list.length - 1; i >= 0 && i >= list.length - 12; i--) {
+      var old = list[i];
+      if (old.who === entry.who && old.sub === entry.sub && old.type === entry.type &&
+          old.count === entry.count && old.ts && entry.ts && Math.abs(old.ts - entry.ts) < 3000) {
+        return;
+      }
+    }
+    list.push(entry);
+    /* 记录只增不减：不再截断历史记录，避免做题记录被删除后学习数据减少 */
+    saveJSON(K_REC, list);
+    syncRecordsToDisk();
+    renderRecords(true);
+  }
+  /* ===== 记录导出 / 导入（备份与恢复：合并去重，只增不减） ===== */
+  /* ===== 备份提醒：距上次导出超过 7 天（或从未导出）时提示一次，导出一份即消失 ===== */
+  var BACKUP_DAYS = 7;
+  function refreshBackupHint() {
+    var el = $("recHint");
+    if (!el) return;
+    var list = loadJSON(K_REC, []);
+    if (localSvcOk === false) {
+      el.innerHTML = "记录已存在浏览器里。想让记录也<b>自动写成文件</b>，双击文件夹里的「启动工作台.bat」打开即可。";
+      el.hidden = false;
+      return;
+    }
+    if (!list || !list.length) { el.hidden = true; return; }
+    var last = parseInt(loadJSON(K_LASTEXP, 0), 10) || 0;
+    if (!last) {
+      /* 首次使用没有导出记录：以当天为起点计时，避免刚升级就误报 */
+      try { saveJSON(K_LASTEXP, Date.now()); } catch (e) {}
+      el.hidden = true;
+      return;
+    }
+    var days = Math.floor((Date.now() - last) / 86400000);
+    if (days >= BACKUP_DAYS) {
+      el.innerHTML = "距上次备份已 <b>" + days + " 天</b>。<b>点「导出记录」存一份到电脑</b>，浏览器数据被清也不会丢。";
+      el.hidden = false;
+      return;
+    }
+    el.hidden = true;
+  }
+  function exportRecords() {
+    var list = loadJSON(K_REC, []);
+    var data = { app: "zkcz", ver: 1, exportedAt: new Date().toLocaleString("zh-CN", { hour12: false }), records: list };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var d = new Date();
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    a.href = url;
+    a.download = "中考冲刺记录备份_" + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + "_" + p2(d.getHours()) + p2(d.getMinutes()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    /* 记下本次导出时间，备份提醒按此计算天数 */
+    try { saveJSON(K_LASTEXP, Date.now()); refreshBackupHint(); } catch (e) {}
+    setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  }
+  function importRecordsFile(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var obj = JSON.parse(fr.result);
+        var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.records) ? obj.records : null);
+        if (!arr) { alert("无法识别的备份文件，请选择本工具导出的 JSON 备份。"); return; }
+        var cur = loadJSON(K_REC, []);
+        var seen = {};
+        cur.forEach(function (r) { if (r) seen[(r.who || "") + "|" + (r.sub || "") + "|" + (r.type || "") + "|" + (r.count || "") + "|" + (r.ts || "")] = 1; });
+        var added = 0;
+        arr.forEach(function (r) {
+          if (!r || !r.sub) return;
+          var k = (r.who || "") + "|" + (r.sub || "") + "|" + (r.type || "") + "|" + (r.count || "") + "|" + (r.ts || "");
+          if (seen[k]) return;
+          seen[k] = 1;
+          cur.push(r);
+          added++;
+        });
+        if (added > 0) { saveJSON(K_REC, cur); }
+        renderRecords(true);
+        renderLearnStats();
+        alert("导入完成：新增 " + added + " 条记录，现有记录全部保留（只增不减）。");
+      } catch (e) {
+        alert("导入失败：文件内容无法解析。");
+      }
+    };
+    fr.readAsText(file);
+  }
+  /* ===== 同步备份：一键生成含全部记录的同步链接，新浏览器/设备打开即自动恢复（只增不减） ===== */
+  function toastMsg(msg) {
+    try {
+      var t = document.getElementById("zkczToast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "zkczToast";
+        t.style.cssText = "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(20,30,50,.92);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:99999;max-width:80%;box-shadow:0 4px 18px rgba(0,0,0,.25);";
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = "1";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(function () { t.style.opacity = "0"; }, 3200);
+    } catch (e) {}
+  }
+  function makeSyncData() {
+    var list = loadJSON(K_REC, []);
+    var obj = { app: "zkcz", ver: 1, exportedAt: Date.now(), records: list };
+    var json = JSON.stringify(obj);
+    try { return btoa(unescape(encodeURIComponent(json))); } catch (e) { return encodeURIComponent(json); }
+  }
+  function copyFallback(t) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toastMsg("已复制同步链接，在新浏览器/设备打开即可自动恢复数据");
+    } catch (e) {}
+  }
+  function syncLink() {
+    try {
+      var b64 = makeSyncData();
+      var url = location.origin + location.pathname + "?sync=" + b64;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          toastMsg("已复制同步链接，在新浏览器/设备打开即可自动恢复数据");
+        })["catch"](function () { copyFallback(url); });
+      } else { copyFallback(url); }
+    } catch (e) {}
+  }
+  /* 打开时若 URL 带 ?sync= 参数：自动解码并合并导入（只增不减），随后清理地址栏 */
+  function applySyncParam() {
+    try {
+      var m = location.search.match(/[?&]sync=([^&]+)/);
+      if (!m) return;
+      var b64 = m[1];
+      var json = "";
+      try { json = decodeURIComponent(escape(atob(b64))); } catch (e) { try { json = decodeURIComponent(b64); } catch (e2) {} }
+      if (!json) return;
+      var obj = JSON.parse(json);
+      var arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.records) ? obj.records : null);
+      if (!arr || !arr.length) return;
+      var cur = loadJSON(K_REC, []);
+      var merged = mergeUnique(cur, arr);
+      if (merged.length > cur.length) {
+        saveJSON(K_REC, merged);
+        syncRecordsToDisk();
+        backupRecords();
+        renderRecords(true);
+        renderLearnStats();
+        toastMsg("已从同步链接恢复 " + (merged.length - cur.length) + " 条记录");
+      } else {
+        toastMsg("同步链接记录与当前数据一致，无需恢复");
+      }
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    } catch (e) {}
+  }
+  $("btnExport").addEventListener("click", exportRecords);
+  $("btnSync").addEventListener("click", syncLink);
+  $("btnImport").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) importRecordsFile(f);
+    e.target.value = "";
+  });
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function renderRecords(animateNew) {
+    refreshBackupHint();
+    var list = loadJSON(K_REC, []);
+    var ul = $("recordList");
+    if (!list.length) {
+      ul.innerHTML = '<li class="rec-empty">还没有练习记录。<br>在任意科目完成一次练习后，<br>记录会自动出现在这里。</li>';
+      renderLearnStats();
+      return;
+    }
+    var html = "";
+    for (var i = list.length - 1; i >= 0; i--) {
+      var r = list[i];
+      html += '<li class="rec-item' + (animateNew && i === list.length - 1 ? ' rec-new' : '') + '">' +
+        '<div class="rec-line"><b>' + esc(r.who) + '</b> 在 <span class="sub">' + esc(r.sub) + '</span> 做了 <span class="type">' + esc(r.type) + '</span> <span class="cnt">' + esc(r.count) + ' 道</span></div>' +
+        '<div class="rec-time">' + fmtTime(r.ts) + '</div></li>';
+    }
+    ul.innerHTML = html;
+    ul.scrollTop = 0;
+    renderLearnStats();
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* 离开页面或切到后台时再推一次，避免最后一次改动没写进文件 */
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") beaconRecordsToDisk(); });
+  window.addEventListener("beforeunload", function () { beaconRecordsToDisk(); });
+
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || d.tag !== "ZKCZ_REPORT") return;
+    var meta = SUB_META[d.src];
+    if (!meta || !d.type || !d.count) return;
+    /* 记录已由子应用直接写入本地存储（zkcz_oprecords），主入口只负责刷新界面，
+     * 不再重复写入，避免每次做题后左栏数据与操作记录重复递增 */
+    /* 例外：直接双击 index.html（file://）时每个 iframe 是独立存储，父页面读不到
+     * 子应用的写入，只能按上报内容自己补写一条，否则这次练习会彻底没有记录 */
+    if (location.protocol === "file:" && meta.name) {
+      addRecord({
+        who: whoName(), sub: meta.name, type: d.type,
+        count: d.count, ts: d.ts || Date.now()
+      });
+    }
+    renderRecords(true);
+    renderLearnStats();
+    backupRecords();
+    syncRecordsToDisk();
+  });
+
+  /* 打开时先做备份恢复（合并备份，只增不减），再渲染 */
+  restoreRecords();
+  syncProgressRecords();
+  restoreFromDiskFile();
+  /* 同步链接自动恢复（新浏览器/设备打开同步链接时） */
+  applySyncParam();
+  renderRecords();
+  /* 打开时先把当前记录写一次进本地文件，避免「有记录但文件还没生成」 */
+  syncRecordsToDisk();
+
+  /* 本地记录服务重连：断开时每 15 秒重试一次，连上就顺手补写当前记录 */
+  setInterval(function () { if (localSvcOk !== true) syncRecordsToDisk(); }, 15000);
+
+  /* 轮询兜底：子应用直接写入共享记录时也能即时渲染（与 message 通道互补） */
+  (function () {
+    var lastTs = -1;
+    try { var _ls0 = loadJSON(K_REC, []); if (_ls0.length) lastTs = _ls0[_ls0.length - 1].ts; } catch (e) {}
+    setInterval(function () {
+      /* 语文页每题扫描兜底：即使它自己的 DOM 观察没触发，父页面每秒踢一次，做完一题最多 1 秒内入账 */
+      try {
+        var _yf = document.getElementById("frameChinese");
+        var _yw = _yf && _yf.contentWindow;
+        if (_yw && typeof _yw.__zkYwJiScan === "function") _yw.__zkYwJiScan();
+      } catch (e1) {}
+      /* 每个轮询周期先按专项进度补齐操作记录，做题后左栏立刻有数（无变化时内部直接返回） */
+      try { syncProgressRecords(); } catch (e0) {}
+      try {
+        var _ls = loadJSON(K_REC, []);
+        var cur = _ls.length ? _ls[_ls.length - 1].ts : -1;
+        if (cur !== lastTs) { lastTs = cur; renderRecords(true); renderLearnStats(); backupRecords(); syncRecordsToDisk(); markFramesDirty(); }
+      } catch (e) {}
+    }, 1000);
+  })();
+  /* 打开页面即登记今日版本（每日首次打开递增一次，其余时间不增加） */
+  initVersion();
+  refreshUpdateDot();
+  renderLearnStats();
+  /* 预加载三个学科应用，点击板块时秒级响应 */
+  preloadFrames();
+
+  /* ================= 首页工具页渲染（练习 · 任务 · 报告 · 设置） ================= */
+  var HOME_SUBJECTS = [
+    { key: "math", name: "中考数学专项练习", short: "数学", desc: "实数、整式、方程、函数、几何、统计 8 个专项", keywords: "数学 函数 方程 几何 三角形 圆 统计 概率 实数 整式",
+      grad: "linear-gradient(135deg,#2563EB,#60A5FA)", dot: "#2563EB",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 L19.5 17.5 H4.5 Z"></path><circle cx="12" cy="14" r="2.4"></circle></svg>' },
+    { key: "chinese", name: "中考语文专项练习", short: "语文", desc: "基础积累、文言文、现代文阅读、写作等专项", keywords: "语文 文言文 阅读 诗歌 写作 词语 病句 名著",
+      grad: "linear-gradient(135deg,#D97706,#FBBF24)", dot: "#D97706",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 7.5 4.5 4.5 4.5 V18 C7.5 18 10 18.5 12 20 C14 18.5 16.5 18 19.5 18 V4.5 C16.5 4.5 14 5 12 6.5 Z"></path><path d="M12 6.5 V20"></path></svg>' },
+    { key: "english", name: "中考英语专项练习", short: "英语", desc: "语法、词汇、完形、阅读、写作等题型专项", keywords: "英语 语法 词汇 完形 阅读 写作 english",
+      grad: "linear-gradient(135deg,#059669,#34D399)", dot: "#059669",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="3"></rect><path d="M9 16.5 V19 L12.5 16.5 Z"></path><path d="M10 13.2 L12 8.4 L14 13.2 M10.7 11.5 H13.3"></path></svg>' },
+    { key: "physics", name: "中考物理专项练习", short: "物理", desc: "力学、电学、光热声等专项，配受力图与电路图", keywords: "物理 力学 电学 电路 光 热 声音 浮力 压强",
+      grad: "linear-gradient(135deg,#1F4580,#3E7CA8)", dot: "#1F4580",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg>' },
+    { key: "chemistry", name: "中考化学专项练习", short: "化学", desc: "物质构成、化学方程式、实验探究等专项", keywords: "化学 方程式 实验 物质 元素 溶液 酸碱盐",
+      grad: "linear-gradient(135deg,#6D28D9,#A78BFA)", dot: "#6D28D9",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.3h5.2"></path><path d="M10.6 3.3v5.3L5.5 18.4a1.95 1.95 0 0 0 1.75 2.85h9.5a1.95 1.95 0 0 0 1.75-2.85L13.4 8.6V3.3"></path><path d="M8.2 15.6h7.6"></path></svg>' }
+  ];
+  var SUB_SHORT = { math: "数学", chinese: "语文", english: "英语", physics: "物理", chemistry: "化学" };
+  var SUB_ORDER = ["math", "chinese", "english", "physics", "chemistry"];
+  var K_FAV = "zkcfg_fav_subjects";
+  var K_GOAL = "zkcfg_daily_goal";
+  var homeTab = "subjects";
+  var homeQuery = "";
+  var homeSubFilter = "";
+  var homeFavOnly = false;
+  var homeSelected = "math";
+  var taskRecKey = "math";
+
+  /* ===== 左栏「小贴士」轮播 ===== */
+  var TIPS = [
+    "先选专项、再选难度：难度只决定起点，不确定就从「基础」开始。",
+    "选中答案后点「提交」才会判对错，判定后才会出现「下一题」。",
+    "每条练习记录都会自动写进「做题记录.txt」，定期导出更稳妥。",
+    "桌面「自动刷题」快捷方式可随机选科目连续练，记录同样入账。",
+    "答完看「错因定位」，再按薄弱点进入针对性训练，提分更快。"
+  ];
+  var tipIdx = 0;
+  function renderTips() {
+    var txt = $("tipsText"), dots = $("tipsDots");
+    if (!txt || !dots) return;
+    txt.textContent = TIPS[tipIdx];
+    var h = "";
+    for (var i = 0; i < TIPS.length; i++) h += '<button class="tips-dot' + (i === tipIdx ? " on" : "") + '" data-i="' + i + '" type="button" aria-label="小贴士 ' + (i + 1) + '"></button>';
+    dots.innerHTML = h;
+    dots.querySelectorAll(".tips-dot").forEach(function (d) {
+      d.addEventListener("click", function () { tipIdx = parseInt(d.getAttribute("data-i"), 10) || 0; renderTips(); });
+    });
+  }
+  function nextTip() { tipIdx = (tipIdx + 1) % TIPS.length; renderTips(); }
+  if ($("tipsNext")) $("tipsNext").addEventListener("click", nextTip);
+
+  /* ===== 五科累计（与左栏统计口径一致：取记录合计与专项页进度较大值） ===== */
+  function homeStats() {
+    var list = loadJSON(K_REC, []);
+    var stat = { math: 0, chinese: 0, english: 0, physics: 0, chemistry: 0 };
+    list.forEach(function (r) {
+      var n = parseInt(r.count, 10) || 0, sub = String(r.sub || "");
+      if (sub.indexOf("数学") >= 0) stat.math += n;
+      else if (sub.indexOf("语文") >= 0) stat.chinese += n;
+      else if (sub.indexOf("物理") >= 0) stat.physics += n;
+      else if (sub.indexOf("化学") >= 0) stat.chemistry += n;
+      else stat.english += n;
+    });
+    var pt = (typeof profileTotals === "function") ? (profileTotals() || {}) : {};
+    stat.math = Math.max(stat.math, pt.math || 0);
+    stat.physics = Math.max(stat.physics, pt.physics || 0);
+    stat.chemistry = Math.max(stat.chemistry, pt.chemistry || 0);
+    return stat;
+  }
+  function fmtNum(n) { n = parseInt(n, 10) || 0; return n >= 10000 ? n.toLocaleString("en-US") : String(n); }
+
+  /* ===== 收藏科目 ===== */
+  function loadFav() {
+    var arr = loadJSON(K_FAV, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function isFav(k) { return loadFav().indexOf(k) >= 0; }
+  function toggleFav(k) {
+    var arr = loadFav(), i = arr.indexOf(k);
+    if (i >= 0) arr.splice(i, 1); else arr.push(k);
+    saveJSON(K_FAV, arr);
+  }
+
+  /* ===== 练习页：五科专项 / 最近练习 ===== */
+  function syncTabs() {
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
+      t.classList.toggle("active", t.getAttribute("data-tab") === homeTab);
+    });
+  }
+  function showEmpty(title, sub) {
+    var empty = $("homeEmpty");
+    if (!empty) return;
+    $("homeEmptyTitle").textContent = title;
+    $("homeEmptySub").textContent = sub;
+    empty.hidden = false;
+  }
+  function renderHome() {
+    var list = $("homeSubjectList"), recent = $("homeRecentList"), empty = $("homeEmpty");
+    if (!list || !recent || !empty) return;
+    var stat = homeStats();
+    empty.hidden = true;
+    var startTxt = $("btnHomeStartText");
+    if (startTxt) startTxt.textContent = "开始练习" + (homeSelected ? " · " + SUB_SHORT[homeSelected] : "");
+
+    if (homeTab === "recent") {
+      list.hidden = true;
+      list.innerHTML = "";
+      renderRecent(stat);
+      return;
+    }
+    recent.hidden = true;
+    recent.innerHTML = "";
+
+    var q = String(homeQuery || "").trim().toLowerCase();
+    var items = HOME_SUBJECTS.filter(function (s) {
+      if (homeSubFilter && s.key !== homeSubFilter) return false;
+      if (homeFavOnly && !isFav(s.key)) return false;
+      if (q && (s.name + " " + s.short + " " + s.keywords + " " + s.desc).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      list.innerHTML = "";
+      list.hidden = true;
+      $("homeListTitle").textContent = homeFavOnly && !q && !homeSubFilter ? "收藏" : "搜索结果";
+      if (homeFavOnly && !q && !homeSubFilter) showEmpty("还没有收藏的科目", "点科目右侧的星标即可收藏，收藏后在这里快速找到");
+      else showEmpty("没有找到匹配的科目", "换个关键词，或点「上级」回到全部科目");
+      return;
+    }
+
+    var html = "";
+    items.forEach(function (s) {
+      var n = stat[s.key] || 0;
+      var fav = isFav(s.key);
+      html += '<div class="s-row' + (homeSelected === s.key ? " selected" : "") + '" data-sub="' + s.key + '" role="button" tabindex="0">' +
+        '<span class="s-ico" style="background:' + s.grad + '">' + s.icon + '</span>' +
+        '<span class="s-main"><span class="s-name">' + esc(s.name) + '</span><span class="s-sub">' + esc(s.desc) + '</span></span>' +
+        '<span class="s-right">' + (n > 0 ? fmtNum(n) + " 道" : "未开始") +
+        '<button class="s-fav' + (fav ? " on" : "") + '" data-fav="' + s.key + '" type="button" title="' + (fav ? "取消收藏" : "收藏") + '" aria-label="收藏">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="' + (fav ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"></path></svg>' +
+        '</button>' +
+        '<span class="s-chevron"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>' +
+        '</span></div>';
+    });
+    list.innerHTML = html;
+    list.hidden = false;
+
+    var title = "全部科目";
+    if (q) title = "搜索「" + String(homeQuery).trim() + "」";
+    else if (homeSubFilter) title = SUB_SHORT[homeSubFilter] + " 专项";
+    else if (homeFavOnly) title = "收藏";
+    $("homeListTitle").textContent = title;
+
+    list.querySelectorAll(".s-row").forEach(function (row) {
+      row.addEventListener("click", function () { openSubject(row.getAttribute("data-sub")); });
+      row.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSubject(row.getAttribute("data-sub")); } });
+    });
+    list.querySelectorAll(".s-fav").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav(b.getAttribute("data-fav"));
+        renderHome();
+      });
+    });
+  }
+  function renderRecent(stat) {
+    var list = loadJSON(K_REC, []);
+    var box = $("homeRecentList");
+    if (!box) return;
+    $("homeListTitle").textContent = "最近练习";
+    if (!list.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      showEmpty("还没有练习记录", "在任意科目完成一组练习后，记录会自动出现在这里");
+      return;
+    }
+    var html = "";
+    var arr = list.slice(-12).reverse();
+    arr.forEach(function (r) {
+      var sub = String(r.sub || "");
+      var dot = "#6B7280";
+      if (sub.indexOf("数学") >= 0) dot = "#2563EB";
+      else if (sub.indexOf("语文") >= 0) dot = "#D97706";
+      else if (sub.indexOf("英语") >= 0) dot = "#059669";
+      else if (sub.indexOf("物理") >= 0) dot = "#1F4580";
+      else if (sub.indexOf("化学") >= 0) dot = "#6D28D9";
+      html += '<div class="r-row"><span class="r-dot" style="background:' + dot + '"></span>' +
+        '<span class="r-main"><span class="r-title"><b>' + esc(sub || "练习") + '</b> · ' + esc(r.type || "练习") + '</span>' +
+        '<span class="r-sub">' + esc(r.who || "我") + ' · ' + fmtTime(r.ts || Date.now()) + '</span></span>' +
+        '<span class="r-count">' + fmtNum(r.count) + ' 道</span></div>';
+    });
+    box.innerHTML = html;
+    box.hidden = false;
+    hideHomeEmpty();
+  }
+  function hideHomeEmpty() { var e = $("homeEmpty"); if (e) e.hidden = true; }
+
+  function applyHomeSearch() {
+    var si = $("homeSearch"), ss = $("homeSubjectSel");
+    homeQuery = si ? (si.value || "") : "";
+    homeSubFilter = ss ? (ss.value || "") : "";
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+  }
+  function resetHomeFilters() {
+    var si = $("homeSearch"), ss = $("homeSubjectSel");
+    if (si) si.value = "";
+    if (ss) ss.value = "";
+    homeQuery = ""; homeSubFilter = ""; homeFavOnly = false;
+    syncFavBtn();
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+  }
+  function syncFavBtn() {
+    var b = $("tbFav"), t = $("tbFavText");
+    if (b) b.classList.toggle("on", homeFavOnly);
+    if (t) t.textContent = homeFavOnly ? "已筛选收藏" : "收藏";
+  }
+  if ($("btnHomeSearch")) $("btnHomeSearch").addEventListener("click", applyHomeSearch);
+  if ($("homeSearch")) $("homeSearch").addEventListener("keydown", function (e) { if (e.key === "Enter") applyHomeSearch(); });
+  if ($("homeSubjectSel")) $("homeSubjectSel").addEventListener("change", applyHomeSearch);
+  if ($("homeReset")) $("homeReset").addEventListener("click", resetHomeFilters);
+  document.querySelectorAll(".tab[data-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      homeTab = tab.getAttribute("data-tab");
+      syncTabs();
+      renderHome();
+    });
+  });
+  if ($("tbSearch")) $("tbSearch").addEventListener("click", function () {
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+    if ($("homeSearch")) { $("homeSearch").focus(); $("homeSearch").select(); }
+  });
+  if ($("tbFav")) $("tbFav").addEventListener("click", function () {
+    homeFavOnly = !homeFavOnly;
+    syncFavBtn();
+    if (homeTab !== "subjects") { homeTab = "subjects"; syncTabs(); }
+    renderHome();
+  });
+  if ($("tbUp")) $("tbUp").addEventListener("click", resetHomeFilters);
+  if ($("tbRefresh")) $("tbRefresh").addEventListener("click", function () {
+    renderRecords(true);
+    renderLearnStats();
+    renderHome();
+    renderTask();
+    renderReportDist();
+    toastMsg("已刷新");
+  });
+  if ($("tbHistory")) $("tbHistory").addEventListener("click", function () {
+    homeTab = "recent";
+    syncTabs();
+    renderHome();
+  });
+  if ($("btnHomeStart")) $("btnHomeStart").addEventListener("click", function () { openSubject(homeSelected || "math"); });
+  if ($("btnHomeReport")) $("btnHomeReport").addEventListener("click", function () { showView("view-report"); });
+
+  /* ===== 任务页：每日目标 / 打卡统计 / 推荐下一步 ===== */
+  function getGoal() {
+    var g = parseInt(loadJSON(K_GOAL, 30), 10) || 30;
+    return Math.max(5, Math.min(500, g));
+  }
+  function setGoal(v) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) v = 30;
+    v = Math.max(5, Math.min(500, v));
+    saveJSON(K_GOAL, v);
+    return v;
+  }
+  function dayKeyOf(ts) {
+    var d = new Date(ts || 0);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function taskData() {
+    var list = loadJSON(K_REC, []);
+    var byDay = {};
+    var total = 0;
+    list.forEach(function (r) {
+      var n = parseInt(r.count, 10) || 0;
+      var k = dayKeyOf(r.ts);
+      byDay[k] = (byDay[k] || 0) + n;
+      total += n;
+    });
+    var now = new Date();
+    var todayN = byDay[dayKeyOf(now.getTime())] || 0;
+    var dow = (now.getDay() + 6) % 7; /* 周一为一周第一天 */
+    var weekN = 0;
+    for (var i = 0; i <= dow; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      weekN += byDay[dayKeyOf(d.getTime())] || 0;
+    }
+    var streak = 0;
+    var goalNow = getGoal();
+    var cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if ((byDay[dayKeyOf(cur.getTime())] || 0) < goalNow) cur = new Date(cur.getTime() - 86400000);
+    while ((byDay[dayKeyOf(cur.getTime())] || 0) >= goalNow) { streak++; cur = new Date(cur.getTime() - 86400000); }
+    return { today: todayN, week: weekN, total: total, streak: streak };
+  }
+  function renderTask() {
+    if (!$("taskDone")) return;
+    var t = taskData();
+    var g = getGoal();
+    var pct = Math.min(100, Math.round(t.today / g * 100));
+    $("taskDate").textContent = today();
+    $("taskDone").textContent = t.today;
+    $("taskGoal").textContent = g;
+    $("taskBar").style.width = pct + "%";
+    var tip;
+    if (t.today <= 0) tip = "今天还没有练习，先从任意一科的基础题开始吧。";
+    else if (t.today < g) tip = "今天已完成 " + t.today + " 题，还差 " + (g - t.today) + " 题达成目标，继续保持。";
+    else tip = "今日目标已达成（" + t.today + " / " + g + " 题），可以继续加练，也可以休息一下。";
+    $("taskTip").textContent = tip;
+    $("taskStreak").textContent = t.streak;
+    $("taskWeek").textContent = t.week;
+    $("taskTotal").textContent = t.total;
+    var stat = homeStats();
+    var minK = SUB_ORDER[0];
+    SUB_ORDER.forEach(function (k) { if ((stat[k] || 0) < (stat[minK] || 0)) minK = k; });
+    taskRecKey = minK;
+    var meta = SUB_META[minK];
+    var n = stat[minK] || 0;
+    var totalAll = 0;
+    SUB_ORDER.forEach(function (k) { totalAll += stat[k] || 0; });
+    $("taskRecText").textContent = totalAll > 0
+      ? "目前练得最少的是「" + meta.name + "」（" + fmtNum(n) + " 道），建议先练一组基础题，把五科进度拉平。"
+      : "五科都还没开始，推荐先从「" + meta.name + "」的基础题起步。";
+    $("taskRecGo").textContent = "去练「" + meta.name + "」";
+  }
+  if ($("taskGo")) $("taskGo").addEventListener("click", function () { openSubject(homeSelected || "math"); });
+  if ($("taskSetGoal")) $("taskSetGoal").addEventListener("click", function () { showView("view-settings"); if ($("goalInput")) $("goalInput").focus(); });
+  if ($("taskRecGo")) $("taskRecGo").addEventListener("click", function () { openSubject(taskRecKey || "math"); });
+
+  /* ===== 报告页：各科题量分布 ===== */
+  function renderReport() {
+    renderLearnStats();
+    renderReportDist();
+  }
+  function renderReportDist() {
+    var box = $("repDist");
+    if (!box) return;
+    var stat = homeStats();
+    var total = 0;
+    SUB_ORDER.forEach(function (k) { total += stat[k] || 0; });
+    var h = "";
+    SUB_ORDER.forEach(function (k) {
+      var meta = HOME_SUBJECTS.filter(function (s) { return s.key === k; })[0];
+      var n = stat[k] || 0;
+      var pct = total > 0 ? Math.round(n / total * 100) : 0;
+      h += '<div class="dist-row"><span>' + SUB_SHORT[k] + '</span>' +
+        '<div class="dist-track"><div class="dist-fill" style="width:' + pct + '%;background:' + meta.dot + '"></div></div>' +
+        '<span class="dist-val">' + fmtNum(n) + ' 道</span></div>';
+    });
+    box.innerHTML = h;
+  }
+
+  /* ===== 设置页：每日目标步进器 ===== */
+  function renderSettings() {
+    var gi = $("goalInput");
+    if (gi) gi.value = getGoal();
+  }
+  function commitGoal(v) { setGoal(v); renderSettings(); renderTask(); }
+  if ($("goalMinus")) $("goalMinus").addEventListener("click", function () { commitGoal(getGoal() - 5); });
+  if ($("goalPlus")) $("goalPlus").addEventListener("click", function () { commitGoal(getGoal() + 5); });
+  if ($("goalInput")) $("goalInput").addEventListener("change", function () { commitGoal(this.value); });
+
+  /* 记录或统计变化时，同步刷新当前外壳里的动态数据（任务进度 / 报告分布 / 练习列表） */
+  function refreshShellData() {
+    try { renderTask(); } catch (e) {}
+    try { renderReportDist(); } catch (e) {}
+    try { if ($("view-home") && $("view-home").classList.contains("active")) renderHome(); } catch (e2) {}
+  }
+
+  /* ===== 左栏聚光追踪：光斑跟着光标走，由 CSS 变量插值做平滑 ===== */
+  (function initSidebarSpotlight() {
+    var bar = document.querySelector(".sidebar");
+    if (!bar) return;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) {}
+    var rect = null, lastX = -999, lastY = -999;
+    function refresh() { rect = bar.getBoundingClientRect(); }
+    function paint(e) {
+      if (!rect) refresh();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (Math.abs(x - lastX) < 0.5 && Math.abs(y - lastY) < 0.5) return;
+      lastX = x; lastY = y;
+      bar.style.setProperty("--zk-mx", x.toFixed(1) + "px");
+      bar.style.setProperty("--zk-my", y.toFixed(1) + "px");
+    }
+    bar.addEventListener("mouseenter", function () {
+      refresh();
+      bar.classList.add("zk-spot-on");
+    });
+    bar.addEventListener("mousemove", paint);
+    bar.addEventListener("mouseleave", function () { bar.classList.remove("zk-spot-on"); });
+    window.addEventListener("resize", function () { rect = null; });
+  })();
+
+  applyMotion();
+  applyTheme(themeName(), false);
+  renderTips();
+  syncTabs();
+  syncFavBtn();
+  renderHome();
+  renderTask();
+  renderReportDist();
+  setInterval(function () { if (!document.hidden) nextTip(); }, 8000);
+})();
+</script>
+</body>
+</html>

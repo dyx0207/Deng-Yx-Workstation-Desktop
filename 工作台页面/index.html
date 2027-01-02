@@ -50,6 +50,30 @@
     padding: 18px 12px 14px;
     z-index: 5;
   }
+
+  /* ===== 左栏聚光追踪：一层柔和光斑跟着光标走，进入才亮，离开淡出 ===== */
+  @property --zk-mx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  @property --zk-my { syntax: "<length>"; inherits: true; initial-value: 0px; }
+  .sidebar { position: relative; }
+  .sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(210px circle at var(--zk-mx, 50%) var(--zk-my, 42%),
+                rgba(47, 84, 235, .24) 0%,
+                rgba(47, 84, 235, .13) 20%,
+                rgba(47, 84, 235, .05) 45%,
+                rgba(47, 84, 235, 0) 72%);
+    transition: opacity .38s ease, --zk-mx .17s ease-out, --zk-my .17s ease-out;
+  }
+  .sidebar.zk-spot-on::before { opacity: 1; }
+  .sidebar > * { position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar::before { display: none; }
+  }
   .brand {
     display: flex;
     align-items: center;
@@ -410,7 +434,7 @@
   }
   /* ===== 更新日志 ===== */
   #view-changelog.active {
-    display: flex; align-items: center; justify-content: center;
+    display: block;
     overflow: auto;
   }
   .changelog-card {
@@ -830,6 +854,113 @@
   #view-about .about-version { background: #F3F4F6; font-size: 14px; padding: 12px; color: #6B7280; }
   #view-about .about-note { font-size: 12px; color: #9AA0A6; margin-bottom: 18px; }
   #view-about .about-actions { justify-content: flex-start; }
+
+  /* 关于页 · 功能一览（点击展开） */
+  #view-about.active { align-items: flex-start; }
+  .feat-block { margin: 0 0 18px; }
+  .feat-title { font-size: 13px; color: #6B7280; margin-bottom: 8px; }
+  .feat-list { border: 1px solid #ECEEF2; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
+  .feat-item { border-top: 1px solid #F1F3F5; }
+  .feat-item:first-child { border-top: none; }
+  .feat-head {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 11px 14px;
+    background: #FFFFFF; border: none; text-align: left;
+    font-size: 13px; color: #1F2329; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .feat-head:hover { background: #F7F8FA; }
+  .feat-dot { width: 6px; height: 6px; border-radius: 50%; background: #2F54EB; flex: 0 0 6px; }
+  .feat-name { flex: 1; }
+  .feat-arrow {
+    width: 8px; height: 8px; flex: 0 0 8px;
+    border-right: 1.6px solid #B4BAC4; border-bottom: 1.6px solid #B4BAC4;
+    transform: rotate(-45deg); transition: transform .2s ease;
+  }
+  .feat-item.open .feat-arrow { transform: rotate(45deg); border-color: #2F54EB; }
+  .feat-body {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height .28s ease, opacity .22s ease, padding .2s ease;
+    padding: 0 14px 0 30px;
+    font-size: 12.5px; line-height: 1.75; color: #6B7280;
+  }
+  .feat-item.open .feat-body { max-height: 220px; opacity: 1; padding: 2px 14px 12px 30px; }
+
+  /* 关于页 · 抖音卡片 */
+  .douyin-card {
+    display: flex; align-items: center; gap: 12px;
+    margin: 0 0 18px; padding: 12px 14px;
+    border: 1px solid #ECEEF2; border-radius: 12px; background: #FFFFFF;
+    cursor: pointer; transition: border-color .16s ease, box-shadow .2s ease, background .16s ease;
+  }
+  .douyin-card:hover { border-color: #D8DDE6; box-shadow: 0 8px 20px -16px rgba(16,24,40,.3); background: #FCFCFD; }
+  .douyin-ico {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+    background: linear-gradient(150deg, #1F2329, #3A3F46);
+    display: flex; align-items: center; justify-content: center; color: #FFFFFF;
+    box-shadow: 0 2px 6px -2px rgba(31,35,41,.35);
+  }
+  .douyin-main { flex: 1; min-width: 0; }
+  .douyin-name { font-size: 14px; color: #1F2329; }
+  .douyin-name b { font-weight: 500; }
+  .douyin-sub { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .douyin-go {
+    font-size: 12px; color: #2F54EB; flex: 0 0 auto;
+    padding: 5px 10px; border-radius: 8px; background: #EFF2FF;
+  }
+  .douyin-card:hover .douyin-go { background: #E4E9FF; }
+
+  /* 关于页 · 本机学习概览 */
+  .ov-block { margin: 0 0 18px; }
+  .ov-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .ov-head span { font-size: 13px; color: #6B7280; }
+  .ov-link { font-size: 12px; color: #2F54EB; background: none; border: none; padding: 0; }
+  .ov-link:hover { text-decoration: underline; }
+  .ov-grid { display: flex; gap: 10px; }
+  .ov-item { flex: 1; border: 1px solid #ECEEF2; border-radius: 10px; padding: 10px 12px; background: #FAFBFC; }
+  .ov-num { font-size: 19px; color: #1F2329; line-height: 1.3; }
+  .ov-lab { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .ov-goal { margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+  .ov-goal-bar { flex: 1; height: 6px; border-radius: 3px; background: #EEF1F5; overflow: hidden; }
+  .ov-goal-fill { height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, #2F54EB, #6B8CFF); transition: width .3s ease; }
+  .ov-goal-text { font-size: 11.5px; color: #9AA0A6; flex: 0 0 auto; }
+
+  /* 关于页 · 动效开关 */
+  .set-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; margin: 0 0 12px;
+    border: 1px solid #ECEEF2; border-radius: 12px; background: #FFFFFF;
+  }
+  .set-main { flex: 1; min-width: 0; }
+  .set-name { font-size: 13px; color: #1F2329; }
+  .set-desc { font-size: 11.5px; color: #9AA0A6; margin-top: 2px; }
+  .sw {
+    width: 40px; height: 22px; flex: 0 0 40px; padding: 0;
+    border-radius: 11px; border: none; background: #DDE1E7;
+    position: relative; transition: background .2s ease;
+  }
+  .sw i {
+    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(16,24,40,.22);
+    transition: transform .22s ease;
+  }
+  .sw[aria-checked="true"] { background: #2F54EB; }
+  .sw[aria-checked="true"] i { transform: translateX(18px); }
+
+  /* 关于页 · 版本信息复制 */
+  .ver-copy { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; }
+  .ver-copy .btn { font-size: 12px; padding: 6px 12px; }
+  .ver-hint { font-size: 11.5px; color: #9AA0A6; }
+
+  /* 动效总开关关掉时：全站过渡与动画停用，左栏光斑不再绘制 */
+  body.zk-motion-off *,
+  body.zk-motion-off *::before,
+  body.zk-motion-off *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.zk-motion-off .sidebar::before { display: none !important; }
+
   #view-changelog .changelog-card { max-height: none; padding: 24px 26px 22px; }
   #view-changelog .about-symbol { background: #F3F4F6; color: #1F2329; }
   #view-changelog .changelog-head h2 { font-size: 18px; font-weight: 700; }
@@ -853,6 +984,361 @@
     .tb-right { flex-wrap: wrap; gap: 14px; }
     .stat-row { grid-template-columns: 1fr; }
     .bottom-actions { flex-wrap: wrap; }
+  }
+
+  /* ===== 关于卡（已并入设置页） ===== */
+  #view-settings .about-card.in-settings {
+    width: 100%; max-width: none;
+    margin: 18px 0 10px;
+    padding: 26px 28px 24px;
+    text-align: left;
+    animation: none;
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  #view-settings .about-card.in-settings .about-symbol {
+    margin: 0 0 14px; width: 52px; height: 52px; border-radius: 14px;
+    background: #F3F4F6; color: #1F2329;
+  }
+  #view-settings .about-card.in-settings h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  #view-settings .about-card.in-settings .about-desc { font-size: 13px; line-height: 1.8; color: #6B7280; margin-bottom: 18px; }
+  #view-settings .about-card.in-settings .about-version { background: #F3F4F6; font-size: 14px; padding: 12px; color: #6B7280; }
+  #view-settings .about-card.in-settings .about-note { font-size: 12px; color: #9AA0A6; margin-bottom: 18px; }
+  #view-settings .about-card.in-settings .about-actions { justify-content: flex-start; }
+
+  /* ===== 设置页 · 分组排版（组标题 + 面板，行项目之间用细分隔线串起来） ===== */
+  .set-wrap { width: 100%; max-width: 960px; margin: 18px auto 4px; }
+  .set-group { margin-bottom: 20px; }
+  .set-group-title { font-size: 12px; color: #8A9099; letter-spacing: .9px; margin: 0 3px 8px; }
+  .set-panel {
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+    padding: 2px 18px 6px;
+  }
+  .set-panel > .setting-row { border-top: 1px solid #F1F2F4; }
+  .set-panel > .setting-row:first-child { border-top: none; }
+  .set-panel > .setting-row.clickable { padding-left: 0; padding-right: 26px; }
+  .set-panel > .setting-row.clickable::after { right: 3px; }
+  .set-block { padding: 16px 0 14px; border-top: 1px solid #F1F2F4; }
+  .set-panel > .set-block:first-child { border-top: none; }
+  .set-note { font-size: 12px; color: #9AA0A6; line-height: 1.75; margin: 0; padding: 2px 0 12px; }
+  .set-foot { display: flex; gap: 10px; padding: 14px 0 14px; border-top: 1px solid #F1F2F4; }
+  .set-hero { display: flex; align-items: center; gap: 13px; padding: 16px 0 14px; border-bottom: 1px solid #F1F2F4; }
+  .set-hero-ico {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: #F3F4F6; color: #1F2329;
+  }
+  .set-hero-main { min-width: 0; }
+  .set-hero-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; color: #1F2329; }
+  .set-ver { font-size: 11.5px; color: #6B7280; background: #F3F4F6; border-radius: 6px; padding: 2px 8px; }
+  .set-hero-desc { font-size: 12px; color: #8A9099; line-height: 1.75; margin-top: 5px; }
+  .upd-row .upd-text { display: block; margin-top: 5px; }
+  .set-panel .upd-bar { width: 100%; max-width: none; margin: 0 0 12px; }
+  .set-panel .btn { height: 34px; padding: 0 16px; font-size: 12.5px; border-radius: 8px; }
+  .set-panel .douyin-card { margin: 12px 0 2px; }
+  .set-panel .feat-title { margin-top: 0; }
+
+  /* ===== 设置页 · 界面主题切换 ===== */
+  .theme-seg { display: inline-flex; gap: 2px; flex: 0 0 auto; padding: 3px; background: #F3F4F6; border-radius: 10px; }
+  .theme-opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 12px;
+    border: none; border-radius: 8px; background: transparent;
+    font-size: 12.5px; color: #6B7280;
+    transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .theme-opt:hover { color: #1F2329; }
+  .theme-opt[aria-checked="true"] { background: #FFFFFF; color: #1F2329; font-weight: 700; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+  .theme-chip { width: 12px; height: 12px; flex: 0 0 12px; border-radius: 4px; border: 1px solid #D5D9E0; }
+  .theme-chip-light { background: linear-gradient(135deg, #FFFFFF, #EEF1F6); }
+  .theme-chip-dark { background: linear-gradient(135deg, #2A2E34, #14161A); border-color: #3A4048; }
+  .upd-dot { position: static; margin: 0; flex: 0 0 8px; width: 8px; height: 8px; }
+
+  body.zk-dark .set-group-title { color: #8A929C; }
+  body.zk-dark .set-panel { background: #1B1E23; border-color: #2C3138; box-shadow: none; }
+  body.zk-dark .set-panel > .set-block,
+  body.zk-dark .set-foot,
+  body.zk-dark .set-hero { border-top-color: #272C33; border-bottom-color: #272C33; }
+  body.zk-dark .set-note { color: #8A929C; }
+  body.zk-dark .set-hero-ico { background: #262B31; color: #C6CCD4; }
+  body.zk-dark .set-hero-name { color: #E6E8EC; }
+  body.zk-dark .set-ver { background: #23272D; color: #A8AFBA; }
+  body.zk-dark .set-hero-desc { color: #8A929C; }
+  body.zk-dark .upd-row .upd-text { color: #A8AFBA; }
+
+  /* ===== 深色主题 ===== */
+  body.zk-dark { background: #14161A; color: #E6E8EC; }
+  body.zk-dark .app,
+  body.zk-dark .main,
+  body.zk-dark .stage,
+  body.zk-dark #view-home,
+  body.zk-dark #view-task,
+  body.zk-dark #view-report,
+  body.zk-dark #view-settings,
+  body.zk-dark #view-changelog,
+  body.zk-dark #view-app { background: #14161A; }
+
+  body.zk-dark .sidebar { background: #1B1E23; border-right-color: #272C33; }
+  body.zk-dark .brand { border-bottom-color: #272C33; }
+  body.zk-dark .brand-logo { background: #2A2E34; color: #CBD1D9; box-shadow: none; }
+  body.zk-dark .brand:hover .brand-logo { background: #333841; }
+  body.zk-dark .brand-text h1 { color: #E6E8EC; }
+  body.zk-dark .brand-text p { color: #8A929C; }
+  body.zk-dark .sidebar::before {
+    background: radial-gradient(210px circle at var(--zk-mx, 50%) var(--zk-my, 42%),
+                rgba(107, 140, 255, .22) 0%,
+                rgba(107, 140, 255, .12) 20%,
+                rgba(107, 140, 255, .05) 45%,
+                rgba(107, 140, 255, 0) 72%);
+  }
+  body.zk-dark .nav-item { color: #C6CCD4; }
+  body.zk-dark .nav-item:hover { background: #242A31; color: #E6E8EC; }
+  body.zk-dark .nav-item.active { background: #262B31; color: #FFFFFF; }
+  body.zk-dark .nav-item.active::before { background: #E6E8EC; }
+  body.zk-dark .nav-ico-svg { color: #9AA2AC; }
+  body.zk-dark .nav-item.active .nav-ico-svg { color: #E6E8EC; }
+  body.zk-dark .nav-group { color: #8A93A6; }
+  body.zk-dark .nav-group:hover { background: #242A31; color: #A9B2C0; }
+  body.zk-dark .nav-group.open { background: #252B32; color: #C6CCD4; }
+  body.zk-dark .nav-group .nav-group-ico { background: #2A2E34; color: #8A93A6; }
+  body.zk-dark .nav-group:hover .nav-group-ico,
+  body.zk-dark .nav-group.open .nav-group-ico { background: #333841; color: #C6CCD4; }
+  body.zk-dark .nav-sub.open { border-left-color: #333A42; }
+
+  body.zk-dark .tips-card { background: #1B1E23; border-color: #272C33; }
+  body.zk-dark .tips-head { color: #E6E8EC; }
+  body.zk-dark .tips-head svg { color: #9AA2AC; }
+  body.zk-dark .tips-text { color: #A8AFBA; }
+  body.zk-dark .tips-dot { background: #3A4048; }
+  body.zk-dark .tips-dot.on { background: #E6E8EC; }
+  body.zk-dark .tips-next { color: #8A929C; }
+  body.zk-dark .tips-next:hover { color: #E6E8EC; }
+
+  body.zk-dark .records { border-top-color: #272C33; }
+  body.zk-dark .records-head { color: #E6E8EC; }
+  body.zk-dark .records-head svg { color: #8A929C; }
+  body.zk-dark .rec-export-btn { border-color: #333A42; background: #23272D; color: #A8AFBA; }
+  body.zk-dark .rec-export-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .records-who { background: #242A31; }
+  body.zk-dark .records-who span { color: #A8AFBA; }
+  body.zk-dark .records-who input { color: #E6E8EC; }
+  body.zk-dark .rec-item { border-bottom-color: #242830; }
+  body.zk-dark .rec-line { color: #C6CCD4; }
+  body.zk-dark .rec-line b { color: #E6E8EC; }
+  body.zk-dark .rec-time, body.zk-dark .rec-empty { color: #7F8792; }
+  body.zk-dark .rec-file { color: #8A929C; }
+  body.zk-dark .rec-hint { background: #2E2718; border-color: #4A3B18; color: #E0B96A; }
+
+  body.zk-dark .main-top { background: #1B1E23; border-bottom-color: #272C33; }
+  body.zk-dark .nut-btn { border-color: #333A42; background: #23272D; color: #A8AFBA; }
+  body.zk-dark .nut-btn:hover { border-color: #4A5158; background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .settings-menu { background: #1F2429; border-color: #2C3138; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  body.zk-dark .menu-item { color: #E6E8EC; }
+  body.zk-dark .menu-item:hover { background: #262B31; }
+  body.zk-dark .menu-item svg { color: #A8AFBA; }
+  body.zk-dark .check-dot { border-color: #1B1E23; }
+
+  body.zk-dark .page-title { color: #E6E8EC; }
+  body.zk-dark .page-sub { color: #8A929C; }
+
+  body.zk-dark .tab { color: #A8AFBA; }
+  body.zk-dark .tab:hover { color: #E6E8EC; }
+  body.zk-dark .tab.active { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+
+  body.zk-dark .search-card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .search-input { background: #23272D; color: #E6E8EC; }
+  body.zk-dark .search-input::placeholder { color: #7A828C; }
+  body.zk-dark .search-input:focus { background: #2A2E34; border-color: #3D444D; }
+  body.zk-dark .icon-btn { color: #A8AFBA; }
+  body.zk-dark .icon-btn:hover { background: #262B31; color: #E6E8EC; }
+  body.zk-dark .mini-field { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-light { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-light:hover { background: #2A2E34; border-color: #3D444D; }
+  body.zk-dark .btn-ghost { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  body.zk-dark .btn-ghost:hover { background: #2A2E34; }
+  body.zk-dark .btn-dark { background: #E6E8EC; color: #14161A; }
+  body.zk-dark .btn-dark:hover { background: #FFFFFF; }
+
+  body.zk-dark .content-card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .s-row { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .s-row:hover { background: #23272D; border-color: #3A4048; }
+  body.zk-dark .s-row.selected { background: #262B31; border-color: #5A6472; }
+  body.zk-dark .s-name { color: #E6E8EC; }
+  body.zk-dark .s-sub, body.zk-dark .s-right { color: #8A929C; }
+  body.zk-dark .s-fav { color: #6C737C; }
+  body.zk-dark .s-fav:hover { background: #2A2E34; color: #A8AFBA; }
+  body.zk-dark .s-chevron { color: #6C737C; }
+  body.zk-dark .r-row { border-color: #2C3138; }
+  body.zk-dark .r-title { color: #E6E8EC; }
+  body.zk-dark .r-sub, body.zk-dark .r-count { color: #8A929C; }
+  body.zk-dark .empty-title { color: #C6CCD4; }
+  body.zk-dark .empty-sub { color: #7F8792; }
+
+  body.zk-dark .home-title { color: #E6E8EC; }
+  body.zk-dark .home-desc { color: #A8AFBA; }
+  body.zk-dark .home-pill { background: #1B1E23; border-color: #2C3138; color: #E6E8EC; }
+  body.zk-dark .home-tab { border-color: #333A42; color: #A8AFBA; }
+  body.zk-dark .home-tab:hover { background: #242A31; }
+  body.zk-dark .home-tab.active { background: #23272D; border-color: #6B8CFF; color: #9BB0FF; }
+  body.zk-dark .home-panel { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .tb-left { color: #E6E8EC; }
+  body.zk-dark .tb-left svg { color: #8A929C; }
+  body.zk-dark .tb-btn { background: #23272D; border-color: #333A42; color: #A8AFBA; }
+  body.zk-dark .tb-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .home-row { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .home-row:hover { background: #23272D; border-color: #6B8CFF; }
+  body.zk-dark .home-row-name { color: #E6E8EC; }
+  body.zk-dark .home-row-sub { color: #A8AFBA; }
+  body.zk-dark .home-row-count { color: #8A929C; }
+  body.zk-dark #homeFx { filter: invert(1) hue-rotate(180deg); opacity: .75; }
+
+  body.zk-dark .card { background: #1B1E23; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  body.zk-dark .card-h { color: #E6E8EC; }
+  body.zk-dark .stat { background: #23272D; }
+  body.zk-dark .stat b { color: #E6E8EC; }
+  body.zk-dark .stat span { color: #8A929C; }
+  body.zk-dark .task-big b { color: #E6E8EC; }
+  body.zk-dark .task-big span { color: #8A929C; }
+  body.zk-dark .bar-fill { background: #E6E8EC; }
+  body.zk-dark .task-tip { color: #A8AFBA; }
+  body.zk-dark .task-rec { color: #C6CCD4; }
+  body.zk-dark .dist-row { color: #A8AFBA; }
+  body.zk-dark .dist-val { color: #E6E8EC; }
+  body.zk-dark .dist-track { background: #2A2E34; }
+  body.zk-dark .dist-list { border-top-color: #272C33; }
+  body.zk-dark #view-report .learn-cell { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-report .learn-cell b { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-total { color: #A8AFBA; }
+  body.zk-dark #view-report .learn-total b { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-records-head,
+  body.zk-dark #view-report .records-head { color: #E6E8EC; }
+
+  body.zk-dark .setting-row { border-top-color: #272C33; color: #E6E8EC; }
+  body.zk-dark .setting-row.clickable:hover { color: #FFFFFF; }
+  body.zk-dark .setting-row.clickable::after { border-color: #5A6169; }
+  body.zk-dark .setting-row .sr-ico { color: #A8AFBA; }
+  body.zk-dark .sr-name { color: #E6E8EC; }
+  body.zk-dark .sr-desc { color: #8A929C; }
+  body.zk-dark .stepper { background: #23272D; border-color: #333A42; }
+  body.zk-dark .stepper button { background: #23272D; color: #E6E8EC; }
+  body.zk-dark .stepper button:hover { background: #2A2E34; }
+  body.zk-dark .stepper input { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+
+  body.zk-dark .theme-seg { background: #23272D; }
+  body.zk-dark .theme-opt { color: #A8AFBA; }
+  body.zk-dark .theme-opt:hover { color: #E6E8EC; }
+  body.zk-dark .theme-opt[aria-checked="true"] { background: #333A42; color: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  body.zk-dark .theme-chip-light { border-color: #4A5158; }
+
+  body.zk-dark .about-card,
+  body.zk-dark #view-settings .about-card.in-settings { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .about-symbol,
+  body.zk-dark #view-settings .about-card.in-settings .about-symbol { background: #262B31; color: #C6CCD4; }
+  body.zk-dark .about-desc,
+  body.zk-dark #view-settings .about-card.in-settings .about-desc { color: #A8AFBA; }
+  body.zk-dark .about-version,
+  body.zk-dark #view-settings .about-card.in-settings .about-version { background: #23272D; color: #A8AFBA; }
+  body.zk-dark .about-note,
+  body.zk-dark #view-settings .about-card.in-settings .about-note { color: #8A929C; }
+  body.zk-dark .about-update { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .upd-text { color: #A8AFBA; }
+  body.zk-dark .upd-bar { background: #2A2E34; }
+  body.zk-dark .ov-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .ov-num { color: #E6E8EC; }
+  body.zk-dark .ov-lab, body.zk-dark .ov-head span, body.zk-dark .ov-goal-text { color: #8A929C; }
+  body.zk-dark .ov-goal-bar { background: #2A2E34; }
+  body.zk-dark .ov-link { color: #8CA0FF; }
+  body.zk-dark .feat-title { color: #A8AFBA; }
+  body.zk-dark .feat-list { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .feat-head { background: #1B1E23; color: #E6E8EC; }
+  body.zk-dark .feat-head:hover { background: #23272D; }
+  body.zk-dark .feat-item { border-top-color: #242830; }
+  body.zk-dark .feat-body { color: #A8AFBA; }
+  body.zk-dark .set-row { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .set-name { color: #E6E8EC; }
+  body.zk-dark .set-desc { color: #8A929C; }
+  body.zk-dark .sw { background: #3A4048; }
+  body.zk-dark .sw i { background: #E6E8EC; }
+  body.zk-dark .sw[aria-checked="true"] { background: #4F6BE0; }
+  body.zk-dark .ver-hint { color: #8A929C; }
+  body.zk-dark .douyin-card { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .douyin-ico { background: linear-gradient(150deg, #2A2E34, #191C21); color: #E6E8EC; }
+  body.zk-dark .douyin-name { color: #E6E8EC; }
+  body.zk-dark .douyin-sub { color: #8A929C; }
+  body.zk-dark .douyin-go { background: #262B31; color: #A8AFBA; }
+  body.zk-dark .douyin-card:hover .douyin-go { background: #2E353D; }
+
+  body.zk-dark .changelog-card { background: #1B1E23; border-color: #2C3138; }
+  body.zk-dark .changelog-head h2 { color: #E6E8EC; }
+  body.zk-dark .changelog-sub { color: #8A929C; }
+  body.zk-dark .changelog-sub b { color: #E6E8EC; }
+  body.zk-dark .changelog-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark .changelog-item .cl-title { color: #E6E8EC; }
+  body.zk-dark .changelog-item .cl-date { color: #8A929C; }
+  body.zk-dark .changelog-item li { color: #B7BDC6; }
+  body.zk-dark .cl-tag.opt { background: #2B3350; color: #9BB0FF; }
+  /* 更新日志页：浅色规则带 #view-changelog 前缀，具体度更高，这里用同前缀覆盖 */
+  body.zk-dark #view-changelog .changelog-card { background: #1B1E23; border-color: #2C3138; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+  body.zk-dark #view-changelog .about-symbol { background: #262B31; color: #C6CCD4; }
+  body.zk-dark #view-changelog .changelog-head h2 { color: #E6E8EC; }
+  body.zk-dark #view-changelog .changelog-sub { color: #8A929C; }
+  body.zk-dark #view-changelog .changelog-sub b { color: #9BB0FF; }
+  body.zk-dark #view-changelog .changelog-item { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-changelog .changelog-item .cl-title { color: #E6E8EC; }
+  body.zk-dark #view-changelog .changelog-item .cl-date { color: #8A929C; }
+  body.zk-dark #view-changelog .changelog-item li { color: #B7BDC6; }
+  body.zk-dark #view-changelog .cl-tag.new { background: #1B3A2B; color: #5FD08D; }
+  body.zk-dark #view-changelog .cl-tag.fix { background: #3A2A1B; color: #F0A85C; }
+  body.zk-dark #view-changelog .cl-tag.opt { background: #2B3350; color: #9BB0FF; }
+  body.zk-dark #view-changelog .changelog-list { scrollbar-color: #3A4048 transparent; }
+  body.zk-dark #view-changelog .btn-ghost { background: #23272D; border-color: #333A42; color: #E6E8EC; }
+  /* 更新日志页：条目多了会超出视口，改成常规长页滚动，卡片与设置页同宽 */
+  #view-changelog .changelog-card { max-width: 960px; max-height: none; margin: 18px 0 26px; }
+  #view-changelog .changelog-list { overflow: visible; }
+  /* 报告页：同源问题（#view-report 前缀的浅色规则压过深色层） */
+  body.zk-dark #view-report .learn-records-head { color: #E6E8EC; }
+  body.zk-dark #view-report .records-head { color: #E6E8EC; }
+  body.zk-dark #view-report .learn-cell { background: #23272D; border-color: #2C3138; }
+  body.zk-dark #view-report .learn-total { color: #8A929C; }
+  body.zk-dark #view-report .learn-total b { color: #E6E8EC; }
+  body.zk-dark #view-report .rec-export-btn { border-color: #333A42; color: #B7BDC6; }
+  body.zk-dark #view-report .rec-export-btn:hover { background: #2A2E34; color: #E6E8EC; }
+  body.zk-dark .update-card { background: #1D2534; border-color: #2C3A55; color: #C6CCD4; }
+  body.zk-dark .uc-head b { color: #9BB0FF; }
+  body.zk-dark .uc-head i { color: #8A929C; }
+  body.zk-dark .uc-list li { color: #B7BDC6; }
+  body.zk-dark .uc-list li::before { color: #7E96E0; }
+
+  /* 学科子页（iframe 内是独立页面，整体做明暗翻转；提亮并压缩纯黑，贴近外壳底色） */
+  body.zk-dark .app-frame { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.96); background: #14161A; }
+
+  body.zk-dark ::-webkit-scrollbar-thumb { background: #3A4048; }
+  body.zk-dark ::-webkit-scrollbar-track { background: transparent; }
+
+  /* 自绘对话框（zk-dialog.js 后注入样式，需强制覆盖） */
+  body.zk-dark .zk-mask { background: rgba(6, 8, 10, .72) !important; }
+  body.zk-dark .zk-card { background: #1B1E23 !important; color: #E6E8EC !important; border-color: #2C3138 !important; box-shadow: 0 20px 50px rgba(0,0,0,.55) !important; }
+  body.zk-dark .zk-title { color: #E6E8EC !important; }
+  body.zk-dark .zk-body { color: #BDC4CE !important; }
+  body.zk-dark .zk-ico { background: #262B31 !important; color: #9BB0FF !important; }
+  body.zk-dark .zk-x { color: #8A929C !important; }
+  body.zk-dark .zk-x:hover { background: #2A2E34 !important; color: #E6E8EC !important; }
+  body.zk-dark .zk-input { background: #23272D !important; border-color: #3A4048 !important; color: #E6E8EC !important; }
+  body.zk-dark .zk-btn.zk-ghost { background: #262B31 !important; color: #E6E8EC !important; border-color: #3A4048 !important; }
+  body.zk-dark .zk-btn.zk-primary { background: #4F6BE0 !important; }
+  body.zk-dark .zkm-mask { background: rgba(6, 8, 10, .72) !important; }
+  body.zk-dark .zkm-dialog { background: #1B1E23 !important; color: #E6E8EC !important; }
+
+  /* 切换主题瞬间的柔和过渡（仅切换时挂 .theme-trans，平时不影响动效性能） */
+  body.theme-trans,
+  body.theme-trans * {
+    transition: background-color .26s ease, border-color .26s ease, color .26s ease,
+                box-shadow .26s ease, fill .26s ease, stroke .26s ease !important;
   }
 </style>
 <script>
@@ -906,10 +1392,6 @@
       <button class="nav-item" data-view="settings" type="button">
         <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         <span>设置</span>
-      </button>
-      <button class="nav-item" data-view="about" type="button">
-        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
-        <span>关于</span>
       </button>
     </nav>
 
@@ -1081,73 +1563,205 @@
       <section id="view-settings" class="view">
         <div class="page">
           <h2 class="page-title">设置</h2>
-          <p class="page-sub">每日目标、版本更新与软件信息</p>
-          <div class="cards">
-            <div class="card">
-              <div class="card-h">每日目标</div>
-              <div class="setting-row">
-                <div class="sr-main">
-                  <div class="sr-name">每天做的题数</div>
-                  <div class="sr-desc">任务页按这个目标统计今日进度并自动打卡，范围 5–500 题</div>
-                </div>
-                <div class="stepper">
-                  <button id="goalMinus" type="button" aria-label="减少">−</button>
-                  <input id="goalInput" type="number" min="5" max="500" step="5" value="30" aria-label="每日目标题数">
-                  <button id="goalPlus" type="button" aria-label="增加">+</button>
-                </div>
-              </div>
-            </div>
-            <div class="card">
-              <div class="card-h">版本与更新</div>
-              <button class="setting-row clickable" id="menuCheckUpdate" type="button">
-                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
-                <span class="sr-main"><span class="sr-name">检查更新</span></span>
-                <span id="checkDot" class="check-dot" hidden></span>
-              </button>
-              <button class="setting-row clickable" id="menuChangelog" type="button">
-                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-                <span class="sr-main"><span class="sr-name">更新日志</span></span>
-              </button>
-              <button class="setting-row clickable" id="menuAbout" type="button">
-                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                <span class="sr-main"><span class="sr-name">关于本软件</span></span>
-              </button>
-            </div>
-            <div class="card">
-              <div class="card-h">数据说明</div>
-              <p class="sr-desc">做题记录只增不减，保存在本机并写入「做题记录.txt」；导出、导入、同步备份在左侧「报告」页。</p>
-            </div>
-          </div>
-        </div>
-      </section>
+          <p class="page-sub">外观、学习目标、软件更新与软件信息，按分类整理</p>
 
-      <!-- 关于页 -->
-      <section id="view-about" class="view">
-        <div class="page">
-          <h2 class="page-title">关于</h2>
-          <p class="page-sub">中考冲刺 · 五科专项刷题工作台</p>
-          <div class="about-card">
-            <div class="about-symbol">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-              </svg>
-            </div>
-            <h2>关于 中考冲刺</h2>
-            <p class="about-desc">中考冲刺 · 五科专项刷题工作台，整合中考数学、中考语文、中考英语、中考物理、中考化学五套专项练习工具。每科按知识点专项练习，逐题定位错因并安排针对性训练，练习记录保存在当前浏览器中。</p>
-            <div class="about-version" id="aboutVersion">测试版 V1.1.2</div>
-            <p class="about-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
-            <div class="about-update" id="aboutUpdate">
-              <div class="upd-line">
-                <button id="btnCheckUpdate" class="btn btn-dark btn-sm" type="button">检查更新</button>
-                <span class="upd-text" id="updText">点这里向 GitHub 查询是否有新版本</span>
+          <div class="set-wrap">
+
+            <!-- ① 外观 -->
+            <section class="set-group">
+              <div class="set-group-title">外观</div>
+              <div class="set-panel">
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">界面主题</div>
+                    <div class="sr-desc">深色主题适合夜间或光线较暗的环境；切换后立即生效，选择会被记住</div>
+                  </div>
+                  <div class="theme-seg" role="radiogroup" aria-label="界面主题">
+                    <button class="theme-opt" type="button" data-theme="light" role="radio" aria-checked="true">
+                      <span class="theme-chip theme-chip-light"></span>浅色
+                    </button>
+                    <button class="theme-opt" type="button" data-theme="dark" role="radio" aria-checked="false">
+                      <span class="theme-chip theme-chip-dark"></span>深色
+                    </button>
+                  </div>
+                </div>
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">界面动效</div>
+                    <div class="sr-desc">左栏聚光追踪、视图切换与悬停过渡；关掉后界面更安静，也更省电</div>
+                  </div>
+                  <button id="motionSwitch" class="sw" type="button" role="switch" aria-checked="true" aria-label="界面动效">
+                    <i></i>
+                  </button>
+                </div>
               </div>
-              <div class="upd-bar" id="updBar" hidden><div class="upd-fill" id="updFill"></div></div>
-            </div>
-            <div class="about-actions">
-              <button id="btnBackHome" class="btn btn-ghost" type="button">返回首页</button>
-            </div>
+            </section>
+
+            <!-- ② 学习 -->
+            <section class="set-group">
+              <div class="set-group-title">学习</div>
+              <div class="set-panel">
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">每日目标题数</div>
+                    <div class="sr-desc">任务页按这个目标统计今日进度并自动打卡，范围 5–500 题</div>
+                  </div>
+                  <div class="stepper">
+                    <button id="goalMinus" type="button" aria-label="减少">−</button>
+                    <input id="goalInput" type="number" min="5" max="500" step="5" value="30" aria-label="每日目标题数">
+                    <button id="goalPlus" type="button" aria-label="增加">+</button>
+                  </div>
+                </div>
+
+                <div class="set-block">
+                  <div class="ov-head">
+                    <span>本机学习概览（数据来自这台电脑的记录）</span>
+                    <button id="ovToReport" class="ov-link" type="button">查看完整报告 →</button>
+                  </div>
+                  <div class="ov-grid">
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovTotal">0</div>
+                      <div class="ov-lab">累计答题</div>
+                    </div>
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovDays">0</div>
+                      <div class="ov-lab">练习天数</div>
+                    </div>
+                    <div class="ov-item">
+                      <div class="ov-num" id="ovStreak">0</div>
+                      <div class="ov-lab">连续达标天数</div>
+                    </div>
+                  </div>
+                  <div class="ov-goal">
+                    <div class="ov-goal-bar"><div class="ov-goal-fill" id="ovGoalFill"></div></div>
+                    <span class="ov-goal-text" id="ovGoalText">今日 0 / 30 道</span>
+                  </div>
+                </div>
+
+                <p class="set-note">做题记录只增不减，保存在本机并写入安装目录的「做题记录.txt」；导出、导入与同步备份在左栏「报告」页。</p>
+              </div>
+            </section>
+
+            <!-- ③ 软件与更新 -->
+            <section class="set-group">
+              <div class="set-group-title">软件与更新</div>
+              <div class="set-panel">
+                <div class="set-hero">
+                  <div class="set-hero-ico">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                  </div>
+                  <div class="set-hero-main">
+                    <div class="set-hero-name">中考冲刺 <span class="set-ver" id="aboutVersion">测试版 V1.1.3</span></div>
+                    <div class="set-hero-desc">五科专项刷题工作台，整合数学、语文、英语、物理、化学五套专项练习；题库随软件装在本地，断网也能正常练。</div>
+                  </div>
+                </div>
+
+                <div class="setting-row upd-row" id="updLine">
+                  <div class="sr-main">
+                    <div class="sr-name">版本更新</div>
+                    <div class="sr-desc">向 GitHub 查询是否有新版本，有新版会下载并替换当前版本</div>
+                    <div class="upd-text" id="updText">点右侧「检查更新」开始检测</div>
+                  </div>
+                  <span id="checkDot" class="check-dot upd-dot" hidden></span>
+                  <button id="btnCheckUpdate" class="btn btn-dark btn-sm" type="button">检查更新</button>
+                </div>
+                <div class="upd-bar" id="updBar" hidden><div class="upd-fill" id="updFill"></div></div>
+
+                <button class="setting-row clickable" id="menuChangelog" type="button">
+                  <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+                  <span class="sr-main">
+                    <span class="sr-name">更新日志</span>
+                    <span class="sr-desc">每次发布对应的版本改动说明</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <!-- ④ 关于 -->
+            <section class="set-group" id="setAboutGroup">
+              <div class="set-group-title">关于</div>
+              <div class="set-panel">
+                <div class="set-block">
+                  <div class="feat-title">这套工作台能做什么（点条目展开）</div>
+                  <div class="feat-list" id="featList">
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">五科专项，按知识点拆开练</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">数学、语文、英语、物理、化学各自按知识点分专项。语文与数理化每科分四档难度，同一专项从基础逐档练到压轴。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">选完先「提交」，再判对错</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">选中选项不会立刻判分，必须点「提交」才判定，点错也来得及改。判定之后才会出现「下一题」，避免手滑连点。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">答完立刻给答案、过程与错因</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">提交后公布正确答案与完整解题过程，并指出这道题错在哪一步，方便对照自己的思路找问题。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">记录写进本地文件，清了浏览器也不丢</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">每做完一题，练习数、正确率、考点掌握与操作记录同步更新，同时写进安装目录的「做题记录.txt」，换浏览器或清理缓存都还在。</div>
+                    </div>
+                    <div class="feat-item">
+                      <button class="feat-head" type="button" aria-expanded="false">
+                        <span class="feat-dot"></span>
+                        <span class="feat-name">离线可用，更新只查 GitHub</span>
+                        <span class="feat-arrow"></span>
+                      </button>
+                      <div class="feat-body">题库随软件装在本地，断网也能正常练。想知道有没有新版，点上面的「检查更新」即可，不会自动装。</div>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="set-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
+
+                <div class="setting-row">
+                  <div class="sr-main">
+                    <div class="sr-name">版本信息</div>
+                    <div class="sr-desc">反馈问题时贴这串，能直接定位到版本</div>
+                  </div>
+                  <button id="btnCopyVer" class="btn btn-ghost btn-sm" type="button">复制版本信息</button>
+                </div>
+
+                <div class="douyin-card" id="douyinCard" role="button" tabindex="0">
+                  <div class="douyin-ico">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 17V5l8-2v12"></path>
+                      <circle cx="6.6" cy="17.4" r="2.5"></circle>
+                      <circle cx="14.6" cy="15.4" r="2.5"></circle>
+                    </svg>
+                  </div>
+                  <div class="douyin-main">
+                    <div class="douyin-name">抖音 <b>@一只想飞的猫</b></div>
+                    <div class="douyin-sub">点一下复制昵称，并在浏览器打开抖音搜索</div>
+                  </div>
+                  <span class="douyin-go">去看看</span>
+                </div>
+
+                <div class="set-foot">
+                  <button id="btnBackHome" class="btn btn-ghost" type="button">返回首页</button>
+                </div>
+              </div>
+            </section>
+
           </div>
         </div>
       </section>
@@ -1229,10 +1843,10 @@
    * 与旧的三段数字版号（1.000.150）相比，用户一眼就能看出这是第几次迭代 */
   function versionStr() { return "build" + ZK_BUILD + " · 迭代" + ZK_ITER; }
   /* 关于页展示的对外版本号：只在发布新版本时改这一行（第二个小数点后随机加 1–9，满 10 进位） */
-  var ABOUT_VERSION = "1.1.2";
+  var ABOUT_VERSION = "1.1.3";
   /* 构建号：每推出版本更新时 +1，新文件首次打开即递增一次版本号 */
-  var ZK_BUILD = 84;
-  var ZK_ITER = 84;
+  var ZK_BUILD = 85;
+  var ZK_ITER = 85;
   /* 本次推出的真实时间（部署时刻写入；更新日志与本地版本记录均以此为准） */
   var ZK_PUSH_AT = "2027-01-01 08:00";
   function loadVersion() {
@@ -1359,7 +1973,7 @@
   }
 
   /* ================= 视图切换 ================= */
-  var VIEWS = ["view-home", "view-app", "view-task", "view-report", "view-settings", "view-about", "view-changelog"];
+  var VIEWS = ["view-home", "view-app", "view-task", "view-report", "view-settings", "view-changelog"];
   var SUB_META = {
     math:    { name: "中考数学专项练习", frame: "frameMath" },
     chinese: { name: "中考语文专项练习", frame: "frameChinese" },
@@ -1375,7 +1989,7 @@
   }
   var NAV_OF_VIEW = {
     "view-home": "home", "view-app": "home", "view-task": "task", "view-report": "report",
-    "view-settings": "settings", "view-about": "about", "view-changelog": "settings"
+    "view-settings": "settings", "view-changelog": "settings"
   };
   function showView(id) {
     VIEWS.forEach(function (v) {
@@ -1386,7 +2000,7 @@
     if (id === "view-home") { try { renderHome(); } catch (e) {} }
     if (id === "view-task") { try { renderTask(); } catch (e) {} }
     if (id === "view-report") { try { renderReport(); } catch (e) {} }
-    if (id === "view-settings") { try { renderSettings(); } catch (e) {} }
+    if (id === "view-settings") { try { renderSettings(); } catch (e) {} try { renderAboutOverview(); } catch (e) {} }
     var host = $(id);
     if (host) { try { host.scrollTop = 0; } catch (e2) {} }
   }
@@ -1425,10 +2039,17 @@
     homeSelected = sub;
     showView("view-app");
   }
+  /* 「关于」已并入设置页：跳过去并滚到那张卡 */
   function openAbout() {
     var av = $("aboutVersion");
     if (av) av.textContent = "测试版 V" + ABOUT_VERSION;
-    showView("view-about");
+    showView("view-settings");
+    try { renderAboutOverview(); } catch (e) {}
+    var card = $("setAboutGroup");
+    if (card) {
+      var host = $("view-settings");
+      if (host) host.scrollTop = card.offsetTop - 12;
+    }
   }
 
   document.querySelectorAll(".nav-item").forEach(function (btn) {
@@ -1438,20 +2059,12 @@
       if (v === "task") { showView("view-task"); return; }
       if (v === "report") { showView("view-report"); return; }
       if (v === "settings") { showView("view-settings"); return; }
-      if (v === "about") { openAbout(); return; }
     });
   });
   $("brandHome").addEventListener("click", goHome);
 
-  /* ===== 设置页里的「检查更新 / 更新日志 / 关于」 ===== */
-  $("menuCheckUpdate").addEventListener("click", function () {
-    if (hasPendingUpdate()) {
-      $("updateModal").hidden = false;
-    } else {
-      alert("已是最新版本（" + loadVersion() + "）。");
-    }
-  });
-  $("menuAbout").addEventListener("click", openAbout);
+  /* ===== 设置页里的「更新日志」 ===== */
+  /* 检查更新入口只有设置页「版本与更新」卡里的那一个按钮（下面那段 GitHub 流程） */
 
   /* ===== 关于页 · 检查更新（连 GitHub，下载完自动替换旧版本） ===== */
   (function () {
@@ -1538,8 +2151,171 @@
   $("btnBackHome").addEventListener("click", goHome);
   if ($("btnBackHome2")) $("btnBackHome2").addEventListener("click", goHome);
 
+  /* 复制文本到剪贴板：优先 Clipboard API，拿不到权限就退回 textarea 方案 */
+  function copyPlainText(t) {
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = t;
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e2) {}
+        document.body.removeChild(ta);
+        try { var sel = window.getSelection(); if (sel) sel.removeAllRanges(); } catch (e4) {}
+        return !!ok;
+      } catch (e3) { return false; }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return fallback(); });
+      }
+    } catch (e1) {}
+    return Promise.resolve(fallback());
+  }
+
+  /* ===== 关于页 · 本机学习概览（全部读真实记录） ===== */
+  function aboutOverview() {
+    var stat = (typeof homeStats === "function") ? (homeStats() || {}) : {};
+    var total = 0;
+    SUB_ORDER.forEach(function (k) { total += stat[k] || 0; });
+    var t = { today: 0, streak: 0, total: 0 };
+    try { t = taskData() || t; } catch (e) {}
+    if ((t.total || 0) > total) total = t.total;
+    var days = {};
+    loadJSON(K_REC, []).forEach(function (r) { if (r) days[dayKeyOf(r.ts)] = 1; });
+    return { total: total, today: t.today || 0, streak: t.streak || 0, days: Object.keys(days).length, goal: getGoal() };
+  }
+  function renderAboutOverview() {
+    if (!$("ovTotal")) return;
+    var d = aboutOverview();
+    $("ovTotal").textContent = fmtNum(d.total);
+    $("ovDays").textContent = d.days;
+    $("ovStreak").textContent = d.streak;
+    var pct = Math.min(100, Math.round((d.today / d.goal) * 100));
+    if ($("ovGoalFill")) $("ovGoalFill").style.width = pct + "%";
+    if ($("ovGoalText")) {
+      $("ovGoalText").textContent = d.today >= d.goal
+        ? "今日 " + d.today + " / " + d.goal + " 道，目标已达成"
+        : "今日 " + d.today + " / " + d.goal + " 道";
+    }
+  }
+  if ($("ovToReport")) $("ovToReport").addEventListener("click", function () { showView("view-report"); });
+
+  /* ===== 关于页 · 界面动效开关（关掉后全站过渡与左栏光斑停用，选择会记住） ===== */
+  var K_MOTION = "zkcfg_motion";
+  function motionOn() { return loadJSON(K_MOTION, true) !== false; }
+  function applyMotion() {
+    var on = motionOn();
+    document.body.classList.toggle("zk-motion-off", !on);
+    var sw = $("motionSwitch");
+    if (sw) sw.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  if ($("motionSwitch")) {
+    $("motionSwitch").addEventListener("click", function () {
+      saveJSON(K_MOTION, !motionOn());
+      applyMotion();
+    });
+  }
+
+  /* ===== 设置页 · 界面主题（浅色 / 深色，选择会记住） ===== */
+  var K_THEME = "zkcfg_theme";
+  function themeName() {
+    var v = loadJSON(K_THEME, null);
+    return v === "dark" ? "dark" : "light";
+  }
+  function applyTheme(name, animate) {
+    var dark = name === "dark";
+    if (animate) {
+      document.body.classList.add("theme-trans");
+      setTimeout(function () { document.body.classList.remove("theme-trans"); }, 360);
+    }
+    document.body.classList.toggle("zk-dark", dark);
+    document.documentElement.setAttribute("data-zk-theme", dark ? "dark" : "light");
+    document.querySelectorAll(".theme-opt").forEach(function (b) {
+      b.setAttribute("aria-checked", b.getAttribute("data-theme") === (dark ? "dark" : "light") ? "true" : "false");
+    });
+  }
+  function setTheme(name) {
+    saveJSON(K_THEME, name === "dark" ? "dark" : "light");
+    applyTheme(name, true);
+  }
+  document.querySelectorAll(".theme-opt").forEach(function (b) {
+    b.addEventListener("click", function () { setTheme(b.getAttribute("data-theme")); });
+  });
+
+  /* ===== 关于页 · 一键复制版本信息 ===== */
+  if ($("btnCopyVer")) {
+    $("btnCopyVer").addEventListener("click", function () {
+      var txt = "Deng-Yx Workstation 测试版 V" + ABOUT_VERSION + " · build" + ZK_BUILD
+        + " · 五科专项刷题工作台（Windows 桌面版）";
+      copyPlainText(txt).then(function (ok) {
+        if (window.zkAlert) window.zkAlert((ok ? "已复制：" : "请手动复制：") + "\n" + txt, "版本信息");
+      });
+    });
+  }
+
+  /* ===== 关于页 · 功能一览：点条目展开，同时只展开一条 ===== */
+  (function initAboutFeats() {
+    var list = $("featList");
+    if (!list) return;
+    list.addEventListener("click", function (e) {
+      var head = (e.target && e.target.closest) ? e.target.closest(".feat-head") : null;
+      if (!head) return;
+      var item = head.parentNode;
+      var wasOpen = item.classList.contains("open");
+      Array.prototype.forEach.call(list.querySelectorAll(".feat-item"), function (it) {
+        it.classList.remove("open");
+        var h = it.querySelector(".feat-head");
+        if (h) h.setAttribute("aria-expanded", "false");
+      });
+      if (!wasOpen) {
+        item.classList.add("open");
+        head.setAttribute("aria-expanded", "true");
+      }
+    });
+  })();
+
+  /* ===== 关于页 · 抖音：复制昵称并打开抖音搜索页 ===== */
+  (function initDouyinCard() {
+    var card = $("douyinCard");
+    if (!card) return;
+    var NAME = "一只想飞的猫";
+    function go() {
+      var url = "https://www.douyin.com/search/" + encodeURIComponent(NAME);
+      copyPlainText(NAME).then(function (ok) { return !!ok; }, function () { return false; }).then(function (ok) {
+        try { window.open(url, "_blank"); } catch (e) {}
+        if (ok) {
+          if (window.zkAlert) window.zkAlert("已复制抖音昵称「@" + NAME + "」。\n同时在浏览器里打开了抖音搜索页，搜索框里填的就是这个账号。", "抖音");
+        } else if (window.zkPrompt) {
+          window.zkPrompt("已在浏览器打开抖音搜索页。剪贴板没取到权限，这串昵称可以直接选中后按 Ctrl+C 复制：", NAME, "抖音");
+        } else if (window.zkAlert) {
+          window.zkAlert("已在浏览器打开抖音搜索页，昵称是「@" + NAME + "」。", "抖音");
+        }
+      });
+    }
+    card.addEventListener("click", go);
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+    });
+  })();
+
   /* ================= 更新日志 ================= */
   var CHANGELOGS = [
+    {
+      build: 85,
+      title: "V1.1.3 · 设置页按功能分组，深色主题全面适配",
+      items: [
+        "设置页重新分成四组：外观（界面主题、界面动效）、学习（每日目标、本机学习概览）、软件与更新（版本更新、更新日志）、关于（功能一览、版本信息、抖音、返回首页），不再是一堆卡片平铺",
+        "深色主题补齐：更新日志页的卡片、日志条目、标签与「返回首页」原本还是浅色底，现在跟着主题一起变深",
+        "报告页的「学习记录」标题、五科数字、导出/导入按钮和本次更新内容卡也补齐了深色样式",
+        "更新日志条目变多时不再被垂直居中顶出视口，改成整页滚动，顶部标题与第一条都能看全",
+        "题库、判分、错因、做题记录与答题流程没有改动"
+      ]
+    },
     {
       build: 84,
       title: "V1.1.2 · 更新日志序号改为从 1 起",
@@ -1569,15 +2345,6 @@
         "进度条照旧显示百分比与已下载大小，速度会在进度文字里一并显示",
         "更新日志从此只保留近三个版本和本版，不再堆一长串历史 build",
         "题库、判分、错因、做题记录与答题流程没有改动"
-      ]
-    },
-    {
-      build: 81,
-      title: "V1.0.9 · 版本号推进，更新链路整条跑通",
-      items: [
-        "对外版本号从「测试版 V1.0.8」推进到「测试版 V1.0.9」，安装包版本号同步改成 1.0.9",
-        "GitHub 的 v1.0.9 带上了真安装包：1.0.8 点「检查更新」会看到「发现新版本 V1.0.9」，随后自动下载、自动装到原目录、自动重启",
-        "更新时先把 做题记录.txt 与 做题记录_备份.json 备份到临时目录，装完回拷，记录不会丢"
       ]
     }
   ];
@@ -2514,6 +3281,34 @@
     try { if ($("view-home") && $("view-home").classList.contains("active")) renderHome(); } catch (e2) {}
   }
 
+  /* ===== 左栏聚光追踪：光斑跟着光标走，由 CSS 变量插值做平滑 ===== */
+  (function initSidebarSpotlight() {
+    var bar = document.querySelector(".sidebar");
+    if (!bar) return;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) {}
+    var rect = null, lastX = -999, lastY = -999;
+    function refresh() { rect = bar.getBoundingClientRect(); }
+    function paint(e) {
+      if (!rect) refresh();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (Math.abs(x - lastX) < 0.5 && Math.abs(y - lastY) < 0.5) return;
+      lastX = x; lastY = y;
+      bar.style.setProperty("--zk-mx", x.toFixed(1) + "px");
+      bar.style.setProperty("--zk-my", y.toFixed(1) + "px");
+    }
+    bar.addEventListener("mouseenter", function () {
+      refresh();
+      bar.classList.add("zk-spot-on");
+    });
+    bar.addEventListener("mousemove", paint);
+    bar.addEventListener("mouseleave", function () { bar.classList.remove("zk-spot-on"); });
+    window.addEventListener("resize", function () { rect = null; });
+  })();
+
+  applyMotion();
+  applyTheme(themeName(), false);
   renderTips();
   syncTabs();
   syncFavBtn();
