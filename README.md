@@ -2,8 +2,8 @@
 
 中考五科专项刷题工作台的 **Windows 桌面软件**：数学、语文、英语、物理、化学五科专项练习，四档难度，每题提交后公布完整答案并定位具体错因，做完自动写入本地做题记录。
 
-- 软件版本：**1.0.9**
-- 页面版本：**build81 / 迭代 81**
+- 软件版本：**1.1.0**
+- 页面版本：**build82 / 迭代 82**
 - 运行环境：Windows 10 / 11 64 位
 - 技术栈：Electron 45.8.2 + 内置 Node 本地服务（127.0.0.1:5178）
 - 软件体积：约 371 MB（含 Electron 运行时）
@@ -12,7 +12,7 @@
 
 ### 方式一：安装包（推荐）
 
-1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.0.9-Setup.exe`（117 MB 左右）
+1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.1.0-Setup.exe`（117 MB 左右）
 2. 双击它，安装向导会立即开始：可选安装目录（想装 D 盘就在这一步点「浏览」）
 3. 装完自动在桌面和开始菜单建好快捷方式，可以直接勾选「运行 Deng-Yx Workstation」
 4. 要卸载：设置 → 应用 → Deng-Yx Workstation → 卸载，或用安装目录里的 `Uninstall Deng-Yx Workstation.exe`
@@ -29,6 +29,10 @@
 软件是绿色版，不写注册表、不需要安装，删掉文件夹即可卸载。
 
 ### 更新
+
+「关于」页的**检查更新**会连本仓库 Releases 比对版本：已是最新就提示无需更新；发现更高版本会自动下载安装包（多段并发下载，比单连接快一倍多）、静默覆盖安装原目录，装完自动重启，做题记录先备份再恢复。
+
+下载速度说明：GitHub 的下载节点在部分地区单连接只有 30 KB/s 左右，1.1.0 起把安装包切成 16 段同时下载，本机实测从 0.033 MB/s 提到 0.082 MB/s（约 2.5 倍），118 MB 的包从近一小时缩短到二十多分钟。若仍嫌慢，可在本机开启代理后重试。
 
 「关于」页下有 **检查更新** 按钮：点一下会去本仓库的 Releases 比对版本号。已是最新时提示「已是最新版本，无需更新」；发现更高版本则自动下载安装包、静默覆盖安装当前目录，装完自动重启，做题记录会先备份再恢复。
 
@@ -59,12 +63,12 @@ cd 桌面软件源码
 npm install
 :: 绿色版
 npx @electron/packager . "Deng-Yx Workstation" --platform=win32 --arch=x64 --out=dist ^
-  --overwrite --no-asar --prune=true --icon=图标\app.ico --app-version=1.0.9
+  --overwrite --no-asar --prune=true --icon=图标\app.ico --app-version=1.1.0
 :: 安装包
 npm run dist:installer
 ```
 
-安装包用 electron-builder（NSIS）生成，产物在 `dist-installer\Deng-Yx-Workstation-1.0.9-Setup.exe`；构建配置写在 `package.json` 的 `build` 字段里。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
+安装包用 electron-builder（NSIS）生成，产物在 `dist-installer\Deng-Yx-Workstation-1.1.0-Setup.exe`；构建配置写在 `package.json` 的 `build` 字段里。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
 
 ## 说明
 

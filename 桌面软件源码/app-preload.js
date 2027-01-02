@@ -23,10 +23,10 @@ contextBridge.exposeInMainWorld("zkUpdate", {
   install: function () {
     return ipcRenderer.invoke("zk-update:install");
   },
-  /** 监听下载进度：(pct, receivedBytes, totalBytes) */
+  /** 监听下载进度：(pct, receivedBytes, totalBytes, bytesPerSecond) */
   onProgress: function (cb) {
     const h = function (_e, p) {
-      try { cb(p && p.pct, p && p.received, p && p.total); } catch (err) {}
+      try { cb(p && p.pct, p && p.received, p && p.total, p && p.speed); } catch (err) {}
     };
     ipcRenderer.on("zk-update:progress", h);
     return function () { ipcRenderer.removeListener("zk-update:progress", h); };
