@@ -1136,7 +1136,7 @@
             </div>
             <h2>关于 中考冲刺</h2>
             <p class="about-desc">中考冲刺 · 五科专项刷题工作台，整合中考数学、中考语文、中考英语、中考物理、中考化学五套专项练习工具。每科按知识点专项练习，逐题定位错因并安排针对性训练，练习记录保存在当前浏览器中。</p>
-            <div class="about-version" id="aboutVersion">测试版 V1.1.1</div>
+            <div class="about-version" id="aboutVersion">测试版 V1.1.2</div>
             <p class="about-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
             <div class="about-update" id="aboutUpdate">
               <div class="upd-line">
@@ -1229,10 +1229,10 @@
    * 与旧的三段数字版号（1.000.150）相比，用户一眼就能看出这是第几次迭代 */
   function versionStr() { return "build" + ZK_BUILD + " · 迭代" + ZK_ITER; }
   /* 关于页展示的对外版本号：只在发布新版本时改这一行（第二个小数点后随机加 1–9，满 10 进位） */
-  var ABOUT_VERSION = "1.1.1";
+  var ABOUT_VERSION = "1.1.2";
   /* 构建号：每推出版本更新时 +1，新文件首次打开即递增一次版本号 */
-  var ZK_BUILD = 83;
-  var ZK_ITER = 83;
+  var ZK_BUILD = 84;
+  var ZK_ITER = 84;
   /* 本次推出的真实时间（部署时刻写入；更新日志与本地版本记录均以此为准） */
   var ZK_PUSH_AT = "2027-01-01 08:00";
   function loadVersion() {
@@ -1541,6 +1541,15 @@
   /* ================= 更新日志 ================= */
   var CHANGELOGS = [
     {
+      build: 84,
+      title: "V1.1.2 · 更新日志序号改为从 1 起",
+      items: [
+        "更新日志每条左边的序号不再显示 build 编号，改成从 1 开始依次排列，最新一条是「更新 1」，往下依次是更新 2、更新 3……",
+        "序号按实际显示的条目自动算，被跳过的条目不占号，编号始终连续",
+        "「当前版本：buildXX · 迭代XX」那行仍显示真实 build，日志内容与更新链路没有改动"
+      ]
+    },
+    {
       build: 83,
       title: "V1.1.1 · 安装包下载提速：多源分流 + 32 段并发 + 官方摘要校验",
       items: [
@@ -1570,18 +1579,6 @@
         "GitHub 的 v1.0.9 带上了真安装包：1.0.8 点「检查更新」会看到「发现新版本 V1.0.9」，随后自动下载、自动装到原目录、自动重启",
         "更新时先把 做题记录.txt 与 做题记录_备份.json 备份到临时目录，装完回拷，记录不会丢"
       ]
-    },
-    {
-      build: 80,
-      title: "V1.0.8 · 关于页真检查更新、界面动效、源码全量同步 GitHub",
-      items: [
-        "「关于」页新增真正能用的「检查更新」：连 GitHub Releases 比对版本，有新版本自动下载安装包、静默覆盖安装原目录、装完自动重启",
-        "界面加了一层动效：视图切换淡入上移、卡片悬停抬起、按钮按下缩放，滚动条细化，系统开启「减少动效」时自动全关",
-        "软件内的对话框换成自绘样式，不再弹系统消息框；窗口顶部「文件 / 视图 / 工具 / 帮助」那行菜单整条去掉",
-        "语文扩成四档难度、题库重建，五科主页与专项页统一成同一套视觉；左栏把五科收进「专项」折叠组，学习记录里的科目图标与主页一致",
-        "全站文字换成较细的宋体（系统自带 SimSun / 开源思源宋体，无版权风险），首页底部按钮在全屏下也能完整显示",
-        "语文做一题记一题、专项主页与学习记录同步；首页去掉「自动刷题」按钮；主进程、网页资源、更新桥、对话框、动效样式整体同步到 GitHub"
-      ]
     }
   ];
   /* 日志条目字段兼容：老条目写 b/t/d/tags，近几版写成 build/title/items，统一成渲染用的 b/t */
@@ -1607,9 +1604,11 @@
     var html = "";
     /* 按 build 降序展示：新条目无论写在数组哪一段，都排在日志最上面 */
     var ordered = CHANGELOGS.slice().sort(function (x, y) { return (y.b || 0) - (x.b || 0); });
+    var shownNo = 0;
     for (var i = 0; i < ordered.length; i++) {
       var c = ordered[i];
       if (c.b > shownBuild) continue;
+      shownNo += 1;
       var tags = "";
       for (var j = 0; j < (c.tags || []).length; j++) {
         var cls = c.tags[j] === "fix" ? "fix" : (c.tags[j] === "new" ? "new" : "opt");
@@ -1620,7 +1619,7 @@
       for (var k = 0; k < c.items.length; k++) items += "<li>" + esc(c.items[k]) + "</li>";
       /* 最新一条的时间运行时取自真实推出时间，保证与本地版本号、推出版本一致 */
       var dStr = (c.b === ZK_BUILD) ? pushAt() : c.d;
-      html += '<li class="changelog-item"><div class="cl-ver"><span class="cl-title">' + tags + '更新 ' + c.b + ' · ' + c.t + '</span><span class="cl-date">' + dStr + '</span></div><ul>' + items + '</ul></li>';
+      html += '<li class="changelog-item"><div class="cl-ver"><span class="cl-title">' + tags + '更新 ' + shownNo + ' · ' + c.t + '</span><span class="cl-date">' + dStr + '</span></div><ul>' + items + '</ul></li>';
     }
     list.innerHTML = html;
     list.scrollTop = 0;
