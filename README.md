@@ -2,8 +2,8 @@
 
 中考五科专项刷题工作台的 **Windows 桌面软件**：数学、语文、英语、物理、化学五科专项练习，四档难度，每题提交后公布完整答案并定位具体错因，做完自动写入本地做题记录。
 
-- 软件版本：**1.0.9**（模拟发布，内容与 1.0.8 相同）
-- 页面版本：**build80 / 迭代 80**
+- 软件版本：**1.0.9**
+- 页面版本：**build81 / 迭代 81**
 - 运行环境：Windows 10 / 11 64 位
 - 技术栈：Electron 45.8.2 + 内置 Node 本地服务（127.0.0.1:5178）
 - 软件体积：约 371 MB（含 Electron 运行时）
@@ -12,7 +12,7 @@
 
 ### 方式一：安装包（推荐）
 
-1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.0.8-Setup.exe`（117 MB 左右）
+1. 打开右侧 **Releases**，下载 `Deng-Yx-Workstation-1.0.9-Setup.exe`（117 MB 左右）
 2. 双击它，安装向导会立即开始：可选安装目录（想装 D 盘就在这一步点「浏览」）
 3. 装完自动在桌面和开始菜单建好快捷方式，可以直接勾选「运行 Deng-Yx Workstation」
 4. 要卸载：设置 → 应用 → Deng-Yx Workstation → 卸载，或用安装目录里的 `Uninstall Deng-Yx Workstation.exe`
@@ -59,16 +59,12 @@ cd 桌面软件源码
 npm install
 :: 绿色版
 npx @electron/packager . "Deng-Yx Workstation" --platform=win32 --arch=x64 --out=dist ^
-  --overwrite --no-asar --prune=true --icon=图标\app.ico --app-version=1.0.8
+  --overwrite --no-asar --prune=true --icon=图标\app.ico --app-version=1.0.9
 :: 安装包
 npm run dist:installer
 ```
 
-安装包用 electron-builder（NSIS）生成，产物在 `dist-installer\Deng-Yx-Workstation-1.0.8-Setup.exe`；构建配置写在 `package.json` 的 `build` 字段里。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
-
-## 关于 1.0.9（模拟发布）
-
-1.0.9 是为了验证「关于 → 检查更新」而发的模拟版本：只把仓库里的版本号推高，**没有附安装包**。装 1.0.8 的软件点检查更新会提示「发现新版本 V1.0.9」，随后因为找不到安装包而停下，不会改动本地。
+安装包用 electron-builder（NSIS）生成，产物在 `dist-installer\Deng-Yx-Workstation-1.0.9-Setup.exe`；构建配置写在 `package.json` 的 `build` 字段里。图标可用 `图标/make-icon.ps1` 重新生成（需 PowerShell 7）。
 
 ## 说明
 
