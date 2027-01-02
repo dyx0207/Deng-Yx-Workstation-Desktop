@@ -21,7 +21,7 @@
     o = o || {};
     return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 11) + '" fill="' + (o.fill || C.ink) +
       '" font-weight="' + (o.weight || 600) + '" text-anchor="' + (o.anchor || "middle") +
-      '" font-family="system-ui,-apple-system,Segoe UI,Microsoft YaHei,sans-serif">' + s + "</text>";
+      '" font-family="SimSun,宋体,NSimSun,serif">' + s + "</text>";
   }
   function ln(x1, y1, x2, y2, o) {
     o = o || {};

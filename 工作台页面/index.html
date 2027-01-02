@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Deng-Yx Workstation · 五科专项刷题工作台</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F54EB'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff' font-family='Microsoft YaHei,sans-serif'%3E冲%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F54EB'/%3E%3Ctext x='32' y='44' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff' font-family='SimSun,serif'%3E冲%3C/text%3E%3C/svg%3E">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Noto Sans SC", sans-serif;
+    font-family: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
     background: #F5F6F8;
     color: #1F2329;
     overflow: hidden;
@@ -62,6 +62,7 @@
   }
   .brand-logo {
     width: 38px; height: 38px;
+    flex: 0 0 38px;
     border-radius: 10px;
     background: linear-gradient(135deg, #2F54EB 0%, #6B8CFF 100%);
     color: #fff;
@@ -78,7 +79,7 @@
   .nav-item {
     display: flex; align-items: center; gap: 10px;
     width: 100%;
-    padding: 11px 12px;
+    padding: 7px 12px;
     border: none; background: transparent;
     border-radius: 8px;
     font-size: 15px; font-weight: 700;
@@ -104,6 +105,44 @@
   .nav-item .nav-ico.physics { background: linear-gradient(135deg,#1F4580,#3E7CA8); }
   .nav-item .nav-ico.chemistry { background: linear-gradient(135deg,#6D28D9,#A78BFA); }
 
+  /* ===== 「专项」分组：灰色高亮字体，点开展开五科 ===== */
+  .nav-group {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 7px 12px;
+    border: none; background: transparent;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 800; letter-spacing: 1px;
+    color: #8A93A6;
+    text-align: left; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-group:hover { background: #F2F3F5; color: #5A6478; }
+  .nav-group.open { background: #EFF1F4; color: #4B5563; }
+  .nav-group .nav-group-ico {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: #EDEFF2; color: #8A93A6;
+    transition: background .15s ease, color .15s ease;
+  }
+  .nav-group:hover .nav-group-ico, .nav-group.open .nav-group-ico { background: #E1E5EA; color: #5A6478; }
+  .nav-group .nav-group-caret {
+    margin-left: auto; flex: 0 0 auto;
+    color: #A0A7B2;
+    transform: rotate(0deg);
+    transition: transform .22s ease;
+  }
+  .nav-group.open .nav-group-caret { transform: rotate(90deg); }
+  .nav-sub {
+    display: flex; flex-direction: column; gap: 4px;
+    max-height: 0; opacity: 0; overflow: hidden;
+    margin-left: 10px; padding-left: 8px;
+    border-left: 1px dashed transparent;
+    transition: max-height .26s cubic-bezier(.4,0,.2,1), opacity .2s ease, margin-top .2s ease, border-color .2s ease;
+  }
+  .nav-sub.open { max-height: 320px; opacity: 1; margin-top: 2px; border-left-color: #E5E7EB; }
+
   /* ===== 记录文件状态 ===== */
 .rec-file { margin: 6px 0 2px; font-size: 11px; line-height: 1.5; color: #8a90a2; word-break: break-all; }
 .rec-file.ok { color: #1f8f5f; }
@@ -127,11 +166,11 @@
   .rec-export-btn {
     margin-left: auto;
     border: 1px solid #E3E5E8;
-    background: #FBFBFC;
+    background: #FFFFFF;
     color: #4B5563;
     border-radius: 6px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 3px 8px;
     cursor: pointer;
     line-height: 1.4;
@@ -183,9 +222,9 @@
   .rec-line { font-size: 12.5px; line-height: 1.5; color: #3D4248; }
   .rec-line b { font-weight: 700; color: #1F2329; }
   .rec-line .sub { color: #2F54EB; font-weight: 700; }
-  .rec-line .type { color: #B45309; font-weight: 700; }
-  .rec-line .cnt { color: #059669; font-weight: 700; }
-  .rec-time { font-size: 11px; color: #B0B4BA; }
+  .rec-line .type { color: #C77414; font-weight: 700; }
+  .rec-line .cnt { color: #2F855A; font-weight: 700; }
+  .rec-time { font-size: 11px; color: #B0B4BA; font-family: Consolas, Menlo, monospace; }
   .rec-empty { font-size: 12px; color: #B0B4BA; padding: 10px 8px; line-height: 1.6; }
 
   /* ===== 右侧主区 ===== */
@@ -204,7 +243,7 @@
   .nut-btn {
     width: 38px; height: 38px;
     border: 1px solid #E3E5E8;
-    background: #FBFBFC;
+    background: #FFFFFF;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     color: #4B5563;
@@ -272,8 +311,36 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  #view-home { background: #F7F9FE; }
-  #techCanvas { width: 100%; height: 100%; display: block; }
+  /* 首页：浅蓝底 + 科技感动画画布背景（前景仍保留专项入口卡片与按钮） */
+  #view-home { background: #F7F9FE; position: relative; }
+  #homeFx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 0; }
+
+  /* ===== 首页工具页（左栏导航 + 右侧卡片列表布局） ===== */
+  .home-wrap { position: relative; z-index: 1; height: 100%; min-height: 0; max-width: 1060px; margin: 0 auto; padding: 28px 26px; display: flex; flex-direction: column; }
+  .home-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .home-title { font-size: 22px; font-weight: 800; color: #1F2329; letter-spacing: .2px; }
+  .home-desc { font-size: 13px; color: #6B7280; margin-top: 6px; line-height: 1.7; max-width: 56ch; }
+  .home-pill { display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 20px; padding: 8px 16px; font-size: 13px; color: #1F2329; white-space: nowrap; }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #00B42A; box-shadow: 0 0 0 3px rgba(0,180,42,.16); }
+  .home-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .home-tab { height: 36px; padding: 0 18px; border: 1px solid #E3E5E8; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 700; color: #6B7280; transition: all .15s ease; }
+  .home-tab:hover { background: #F2F3F5; }
+  .home-tab.active { background: #FFFFFF; border-color: #2F54EB; color: #2F54EB; }
+  .home-panel { flex: 1; min-height: 0; background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }
+  .home-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .tb-left { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #1F2329; }
+  .tb-left svg { color: #9AA0A6; }
+  .tb-btn { border: 1px solid #E3E5E8; background: #FBFBFC; color: #4B5563; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 6px 12px; transition: all .15s ease; }
+  .tb-btn:hover { background: #F1F2F4; color: #1F2329; }
+  .home-list { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; overflow-y: auto; }
+  .home-row { display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1.5px solid #E8EAED; border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: all .15s ease; text-align: left; width: 100%; }
+  .home-row:hover { border-color: #2F54EB; background: #EEF2FF; transform: translateY(-1px); }
+  .home-ico { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+  .home-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .home-row-name { font-size: 15px; font-weight: 800; color: #1F2329; }
+  .home-row-sub { font-size: 12.5px; color: #6B7280; margin-top: 2px; }
+  .home-row-count { font-size: 13px; color: #9AA0A6; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .home-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px; flex: 0 0 auto; }
 
   #view-app { background: #F5F6F8; }
   .app-frame { width: 100%; height: 100%; border: none; background: #fff; }
@@ -318,6 +385,29 @@
   }
   .about-note { font-size: 12px; color: #B0B4BA; line-height: 1.7; margin-bottom: 26px; }
   .about-actions { display: flex; gap: 10px; justify-content: center; }
+  /* ===== 关于页 · 检查更新 ===== */
+  .about-update {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    background: #F7F8FA;
+    border: 1px solid #EDEFF2;
+    border-radius: 12px;
+  }
+  .about-update .upd-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .upd-text { font-size: 12.5px; color: #6B7280; line-height: 1.7; }
+  .upd-text.ok { color: #059669; }
+  .upd-text.warn { color: #B45309; }
+  .upd-text.err { color: #DC2626; }
+  .upd-bar {
+    width: min(340px, 100%); height: 6px; border-radius: 99px;
+    background: #E7EAEE; overflow: hidden;
+  }
+  .upd-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #2F54EB, #6B8CFF);
+    transition: width .18s linear;
+  }
   /* ===== 更新日志 ===== */
   #view-changelog.active {
     display: flex; align-items: center; justify-content: center;
@@ -404,11 +494,12 @@
 
   /* ===== 学习记录（三科累计统计） ===== */
   .learn-records {
-    margin: 0 0 12px;
-    padding: 11px 10px 10px;
-    background: #F7F8FA;
-    border: 1px solid #EFF1F4;
-    border-radius: 10px;
+    margin: 16px 0 12px;
+    padding: 14px 2px 0;
+    background: transparent;
+    border: none;
+    border-top: 1px solid #F0F1F3;
+    border-radius: 0;
   }
   .learn-records-head {
     display: flex; align-items: center; gap: 6px;
@@ -430,7 +521,7 @@
   .learn-cell:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(31,41,55,.08); }
   .learn-ico {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 6px;
+    width: 22px; height: 22px; border-radius: 50%;
     color: #fff; font-weight: 800; font-size: 12px;
     margin-bottom: 4px;
   }
@@ -441,6 +532,7 @@
   .learn-cell.chemistry .learn-ico { background: linear-gradient(135deg, #6D28D9, #A78BFA); }
   .learn-cell b {
     display: block; font-size: 15px; letter-spacing: -.2px; font-weight: 800; color: #1F2329; line-height: 1.15;
+    font-family: Consolas, Menlo, monospace;
     font-variant-numeric: tabular-nums;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -477,6 +569,9 @@
     .nav-item { justify-content: center; padding: 10px 4px; gap: 0; }
     .nav-item > span:last-child { display: none; }
     .nav-item.active { transform: none; }
+    /* 窄屏只留图标的图标轨：分组标题隐藏，五科始终可见 */
+    .nav-group { display: none; }
+    .nav-sub { max-height: none; opacity: 1; margin-left: 0; padding-left: 0; border-left: none; overflow: visible; }
     .nav-ico { width: 34px; height: 34px; flex: 0 0 34px; }
     .learn-records, .records { display: none; }
     .main-top { height: 48px; flex: 0 0 48px; padding: 0 10px; }
@@ -484,6 +579,10 @@
     .about-card { padding: 28px 20px 26px; }
     .changelog-card { max-height: 92%; }
     #view-about { padding: 12px; }
+    .home-wrap { padding: 16px 14px; }
+    .home-head { flex-direction: column; gap: 10px; }
+    .home-actions { justify-content: stretch; }
+    .home-actions .btn { flex: 1; }
   }
   /* ===== 启动提示：直接双击 index.html 时不进入主程序 ===== */
   #batGate { display: none; }
@@ -540,13 +639,230 @@
     padding: 1px 6px; font-size: 13px; color: #16233D;
   }
   .bat-gate-note { font-size: 12.5px; color: #8A93A8; margin: 0; }
+
+  /* ================= 工具页风格外壳 v2（浅灰蓝底 + 白色侧栏 + 深色主按钮 + 系统无衬线字体） ================= */
+  html, body, body * {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  }
+  body { background: #EEF1F6; color: #1F2329; }
+  .app { background: #EEF1F6; }
+  .sidebar, .main { animation: none; }
+  .view { opacity: 1; transform: none; }
+  .view.active { animation: none; opacity: 1; transform: none; }
+
+  /* ----- 左侧栏 ----- */
+  .sidebar { width: 208px; flex: 0 0 208px; background: #FFFFFF; border-right: 1px solid #E7E9EE; padding: 16px 10px 14px; }
+  .brand { border-bottom: none; margin-bottom: 14px; padding: 2px 4px 0; gap: 8px; }
+  .brand-text { min-width: 0; }
+  .brand-logo { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; background: #F2F3F5; color: #3F4652; box-shadow: none; font-size: 16px; }
+  .brand:hover .brand-logo { transform: none; background: #ECEEF2; }
+  .brand-text h1 { font-size: 13px; font-weight: 700; color: #1F2329; white-space: nowrap; letter-spacing: -.1px; }
+  .brand-text p { font-size: 11.5px; color: #9AA0A6; margin-top: 3px; }
+
+  .nav { gap: 4px; }
+  .nav-item { position: relative; height: 42px; padding: 0 14px; gap: 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #3F4652; transition: background .15s ease, color .15s ease; }
+  .nav-item:hover { background: #F6F7F9; transform: none; color: #1F2329; }
+  .nav-item.active { background: #F3F4F6; color: #111827; font-weight: 700; transform: none; }
+  .nav-item.active::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 2px; background: #1F2329; }
+  .nav-ico-svg { width: 18px; height: 18px; flex: 0 0 18px; display: block; color: #4B5563; }
+  .nav-item.active .nav-ico-svg { color: #1F2329; }
+
+  .tips-card { margin-top: 14px; background: #FFFFFF; border: 1px solid #ECEEF2; border-radius: 12px; padding: 12px 13px 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .tips-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #1F2329; }
+  .tips-head svg { color: #4B5563; }
+  .tips-text { margin: 7px 0 10px; min-height: 60px; font-size: 12px; line-height: 1.65; color: #8A9099; }
+  .tips-foot { display: flex; align-items: center; justify-content: space-between; }
+  .tips-dots { display: flex; align-items: center; gap: 4px; }
+  .tips-dot { width: 4px; height: 4px; padding: 0; border: none; border-radius: 2px; background: #D5D8DE; transition: all .2s ease; }
+  .tips-dot.on { width: 16px; background: #1F2329; }
+  .tips-next { width: 20px; height: 20px; border: none; background: transparent; color: #9AA0A6; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .tips-next:hover { color: #1F2329; }
+
+  /* ----- 右侧主区 ----- */
+  .main { background: #EEF1F6; }
+  .stage { background: #EEF1F6; }
+  #view-home { background: #EEF1F6; position: absolute; inset: 0; }
+  #view-home, #view-task, #view-report, #view-settings, #view-about, #view-changelog { overflow: auto; }
+  #view-about, #view-changelog { display: none; align-items: stretch; justify-content: flex-start; background: #EEF1F6; }
+  #view-about.active, #view-changelog.active { display: block; }
+  #view-app { background: #FFFFFF; }
+
+  .page { min-height: 100%; display: flex; flex-direction: column; padding: 24px 30px 20px; }
+  .page-title { font-size: 26px; font-weight: 800; color: #1F2329; letter-spacing: .3px; line-height: 1.25; }
+  .page-sub { margin-top: 6px; font-size: 12.5px; color: #8A9099; }
+
+  .tabs { display: flex; gap: 6px; margin-top: 20px; }
+  .tab { height: 36px; padding: 0 18px; border-radius: 8px; border: 1px solid transparent; background: transparent; font-size: 13.5px; font-weight: 400; color: #6B7280; }
+  .tab:hover { color: #1F2329; }
+  .tab.active { background: #FFFFFF; border-color: #E7E9EE; color: #1F2329; font-weight: 700; box-shadow: 0 1px 2px rgba(16,24,40,.05); }
+
+  .search-card { margin-top: 16px; background: #FFFFFF; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .search-input { flex: 1; min-width: 0; height: 46px; border-radius: 9px; background: #F3F4F6; border: 1px solid transparent; padding: 0 16px; font-size: 13.5px; color: #1F2329; outline: none; transition: border-color .15s ease, background .15s ease; }
+  .search-input::placeholder { color: #9CA3AF; }
+  .search-input:focus { background: #FFFFFF; border-color: #C9CED6; }
+  .icon-btn { width: 34px; height: 46px; flex: 0 0 34px; border: none; border-radius: 8px; background: transparent; color: #4B5563; display: flex; align-items: center; justify-content: center; }
+  .icon-btn:hover { background: #F3F4F6; color: #1F2329; }
+  .mini-field { width: 132px; flex: 0 0 132px; height: 46px; border-radius: 9px; border: 1px solid #E3E6EB; background: #FFFFFF; padding: 0 12px; font-size: 13px; color: #1F2329; outline: none; }
+  .mini-field:focus { border-color: #C9CED6; }
+  .btn-dark { height: 46px; padding: 0 22px; border: none; border-radius: 9px; background: #1F2329; color: #FFFFFF; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s ease, transform .1s ease; }
+  .btn-dark:hover { background: #2E3540; }
+  .btn-dark:active { transform: scale(.97); }
+  .btn-light { height: 46px; padding: 0 18px; border: 1px solid #E3E6EB; border-radius: 9px; background: #FFFFFF; color: #1F2329; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: background .15s ease, border-color .15s ease; }
+  .btn-light:hover { background: #F7F8FA; border-color: #D6DAE1; }
+  .btn-light svg, .btn-dark svg { width: 15px; height: 15px; flex: 0 0 15px; }
+  .search-card .btn-dark { min-width: 88px; padding: 0 20px; }
+  .btn-ghost { background: #FFFFFF; border-color: #E3E6EB; color: #1F2329; }
+  .btn-ghost:hover { background: #F7F8FA; }
+
+  .list-toolbar { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding: 0 2px; }
+  .tb-left { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #1F2329; }
+  .tb-left svg { color: #4B5563; }
+  .tb-right { display: flex; align-items: center; gap: 20px; }
+  .tb-act { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; padding: 4px 0; font-size: 12.5px; font-weight: 400; color: #6B7280; }
+  .tb-act:hover { color: #1F2329; }
+  .tb-act.on { color: #1F2329; font-weight: 700; }
+  .tb-act.on svg { fill: #1F2329; }
+
+  .content-card { margin-top: 12px; flex: 1 1 auto; min-height: 220px; background: #FFFFFF; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 14px; display: flex; flex-direction: column; overflow: hidden; }
+  .content-card [hidden] { display: none !important; }
+  .subject-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .s-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid #EEF0F3; border-radius: 12px; background: #FFFFFF; text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+  .s-row:hover { background: #F8FAFC; border-color: #E1E5EB; }
+  .s-row.selected { border-color: #1F2329; background: #F9FAFB; }
+  .s-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; }
+  .s-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .s-name { font-size: 14.5px; font-weight: 700; color: #1F2329; }
+  .s-sub { font-size: 12px; color: #8A9099; }
+  .s-right { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #8A9099; font-variant-numeric: tabular-nums; }
+  .s-fav { width: 26px; height: 26px; flex: 0 0 26px; border: none; border-radius: 7px; background: transparent; color: #C4C9D1; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .s-fav:hover { background: #F3F4F6; color: #6B7280; }
+  .s-fav.on { color: #F59E0B; }
+  .s-chevron { color: #C4C9D1; display: inline-flex; }
+
+  .recent-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .r-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #EEF0F3; border-radius: 12px; }
+  .r-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .r-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .r-title { font-size: 13.5px; color: #1F2329; }
+  .r-title b { font-weight: 700; }
+  .r-sub { font-size: 11.5px; color: #9AA0A6; }
+  .r-count { font-size: 12.5px; color: #8A9099; white-space: nowrap; }
+
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px 0; text-align: center; }
+  .empty-state svg { color: #C4C9D1; margin-bottom: 8px; }
+  .empty-title { font-size: 14px; font-weight: 700; color: #1F2329; }
+  .empty-sub { font-size: 12px; color: #9AA0A6; }
+
+  .bottom-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .bottom-actions .btn-dark, .bottom-actions .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+
+  /* ----- 通用卡片页（任务 / 报告 / 设置） ----- */
+  .cards { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .card { background: #FFFFFF; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 18px 20px; }
+  .card-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #1F2329; margin-bottom: 14px; }
+  .card-h .task-date { margin-left: auto; font-size: 12px; font-weight: 400; color: #9AA0A6; font-variant-numeric: tabular-nums; }
+
+  .task-big { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+  .task-big b { font-size: 40px; font-weight: 800; color: #1F2329; line-height: 1; letter-spacing: -1px; }
+  .task-big span { font-size: 14px; color: #8A9099; }
+  .task-big i { font-style: normal; }
+  .bar { height: 8px; border-radius: 4px; background: #EDF0F4; margin-top: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 4px; background: #1F2329; transition: width .4s ease; }
+  .task-tip { margin-top: 10px; font-size: 12.5px; color: #6B7280; line-height: 1.6; }
+  .task-btns { display: flex; gap: 10px; margin-top: 16px; }
+  .task-btns .btn-dark, .task-btns .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+  .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat { background: #F7F8FA; border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; font-weight: 800; color: #1F2329; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: #8A9099; }
+  .task-rec { font-size: 13px; color: #4B5563; line-height: 1.75; margin-bottom: 14px; }
+  .task-rec + .btn-light { height: 40px; font-size: 13px; padding: 0 18px; }
+
+  /* 报告页：学习记录 + 分布条 + 操作记录（沿用原功能元素，改为卡片样式） */
+  #view-report .learn-records { margin: 0; padding: 0; border-top: none; border-radius: 0; background: transparent; }
+  #view-report .learn-records-head { padding: 0 0 12px; font-size: 14px; font-weight: 700; color: #1F2329; gap: 8px; }
+  #view-report .learn-grid { gap: 10px; }
+  #view-report .learn-cell { flex: 1 1 0; padding: 12px 4px 10px; border-radius: 11px; background: #F7F8FA; border-color: #EEF0F3; }
+  #view-report .learn-cell b { font-size: 20px; font-weight: 700; font-family: inherit; }
+  #view-report .learn-total { margin-top: 12px; font-size: 12.5px; color: #6B7280; }
+  #view-report .learn-total b { color: #1F2329; font-weight: 800; }
+  .dist-list { margin-top: 16px; padding-top: 16px; border-top: 1px solid #F1F2F4; display: flex; flex-direction: column; gap: 10px; }
+  .dist-row { display: grid; grid-template-columns: 46px 1fr 74px; align-items: center; gap: 12px; font-size: 12.5px; color: #6B7280; }
+  .dist-track { height: 8px; border-radius: 4px; background: #EDF0F4; overflow: hidden; }
+  .dist-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+  .dist-val { text-align: right; font-variant-numeric: tabular-nums; color: #1F2329; }
+  #view-report .records { flex: none; margin: 0; border-top: none; padding-top: 0; min-height: 0; }
+  #view-report .records-head { padding: 0; font-size: 14px; font-weight: 700; color: #1F2329; gap: 8px; }
+  #view-report .rec-export-btn { border-color: #E3E6EB; color: #4B5563; font-weight: 600; padding: 4px 9px; }
+  #view-report .rec-file { margin: 10px 0 0; }
+  #view-report .rec-hint { margin: 10px 0 0; }
+  #view-report .records-who { margin: 10px 0 6px; }
+  #view-report .update-card { margin: 10px 0 0; }
+  #view-report .record-list { max-height: 320px; padding: 0; }
+  #view-report .rec-item { padding: 10px 2px; }
+  #view-report .rec-line, #view-report .rec-line b, #view-report .rec-line .sub,
+  #view-report .rec-line .type, #view-report .rec-line .cnt { font-family: inherit; }
+  #view-report .rec-line b { font-weight: 700; }
+  #view-report .rec-time { font-family: inherit; }
+
+  /* 设置页 */
+  .setting-row { display: flex; align-items: center; gap: 10px; padding: 14px 2px; border-top: 1px solid #F1F2F4; font-size: 13.5px; color: #1F2329; }
+  .card-h + .setting-row { border-top: none; }
+  .setting-row.clickable { width: 100%; border-left: none; border-right: none; border-bottom: none; background: transparent; text-align: left; position: relative; padding-right: 26px; }
+  .setting-row.clickable:hover { color: #111827; }
+  .setting-row.clickable::after { content: ""; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid #B4BAC4; border-top: 1.6px solid #B4BAC4; transform: translateY(-50%) rotate(45deg); }
+  .setting-row .sr-ico { width: 17px; height: 17px; flex: 0 0 17px; color: #6B7280; }
+  .sr-main { flex: 1; min-width: 0; }
+  .sr-name { font-size: 13.5px; color: #1F2329; }
+  .sr-desc { font-size: 12px; color: #8A9099; margin-top: 4px; line-height: 1.6; }
+  .stepper { display: inline-flex; align-items: center; border: 1px solid #E3E6EB; border-radius: 9px; overflow: hidden; background: #FFFFFF; }
+  .stepper button { width: 34px; height: 36px; border: none; background: #FFFFFF; font-size: 16px; color: #1F2329; }
+  .stepper button:hover { background: #F3F4F6; }
+  .stepper input { width: 54px; height: 36px; border: none; border-left: 1px solid #E3E6EB; border-right: 1px solid #E3E6EB; text-align: center; font-size: 13.5px; font-weight: 700; color: #1F2329; outline: none; background: #FFFFFF; }
+  .check-dot { right: 30px; }
+
+  /* 关于 / 更新日志（嵌入卡片页） */
+  #view-about .about-card, #view-changelog .changelog-card { width: 100%; max-width: 760px; margin-top: 18px; animation: none; border: none; border-radius: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  #view-about .about-card { text-align: left; padding: 26px 28px 24px; }
+  #view-about .about-symbol { margin: 0 0 14px; width: 52px; height: 52px; border-radius: 14px; background: #F3F4F6; color: #1F2329; }
+  #view-about .about-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  #view-about .about-desc { font-size: 13px; line-height: 1.8; color: #6B7280; margin-bottom: 18px; }
+  #view-about .about-version { background: #F3F4F6; font-size: 14px; padding: 12px; color: #6B7280; }
+  #view-about .about-note { font-size: 12px; color: #9AA0A6; margin-bottom: 18px; }
+  #view-about .about-actions { justify-content: flex-start; }
+  #view-changelog .changelog-card { max-height: none; padding: 24px 26px 22px; }
+  #view-changelog .about-symbol { background: #F3F4F6; color: #1F2329; }
+  #view-changelog .changelog-head h2 { font-size: 18px; font-weight: 700; }
+  #view-changelog .changelog-sub b { color: #1F2329; }
+  #view-changelog .changelog-list { overflow: visible; }
+  #view-changelog .changelog-item { background: #F9FAFB; border-color: #EEF0F3; }
+  #view-changelog .changelog-item .cl-title { font-weight: 700; }
+  #view-changelog .cl-tag { font-weight: 700; }
+
+  /* ----- 窄屏 ----- */
+  @media (max-width: 768px) {
+    .sidebar { width: 72px; flex: 0 0 72px; padding: 12px 8px; }
+    .brand { justify-content: center; padding: 2px 0 12px; gap: 0; }
+    .brand-text { display: none; }
+    .nav-item { justify-content: center; padding: 0; gap: 0; }
+    .nav-item > span:last-child { display: none; }
+    .tips-card { display: none; }
+    .page { padding: 16px 14px; }
+    .search-card { flex-wrap: wrap; }
+    .list-toolbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .tb-right { flex-wrap: wrap; gap: 14px; }
+    .stat-row { grid-template-columns: 1fr; }
+    .bottom-actions { flex-wrap: wrap; }
+  }
 </style>
 <script>
 /* 直接双击 index.html（file://）时只显示启动提示，不进入主程序 */
 (function () {
   try { if (location.protocol === "file:") document.documentElement.className += " no-bat"; } catch (e) {}
 })();
-</script></head>
+</script><script src="zk-dialog.js"></script>
+<link rel="stylesheet" href="motion.css">
+</head>
 <body>
 <div id="batGate">
   <div class="bat-gate-card">
@@ -564,9 +880,10 @@
 <div class="app">
 
   <!-- ===== 左侧栏 ===== -->
+  <!-- ===== 左侧栏 ===== -->
   <aside class="sidebar">
     <div class="brand" id="brandHome" title="返回首页">
-      <div class="brand-logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="11.6" rx="1.8"></rect><path d="M12 16v3.2"></path><path d="M8.2 19.6h7.6"></path></svg></div>
+      <div class="brand-logo"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.4" width="18.4" height="11.6" rx="1.8"></rect><path d="M12 16v3.2"></path><path d="M8.2 19.6h7.6"></path></svg></div>
       <div class="brand-text">
         <h1>Deng-Yx Workstation</h1>
         <p>五科专项刷题工作台</p>
@@ -574,113 +891,100 @@
     </div>
 
     <nav class="nav">
-      <button class="nav-item" data-sub="math" type="button">
-        <span class="nav-ico math"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 L19.5 17.5 H4.5 Z"></path><circle cx="12" cy="14" r="2.4"></circle></svg></span>
-        <span>中考数学专项练习</span>
+      <button class="nav-item active" data-view="home" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2z"></path><path d="M22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z"></path></svg>
+        <span>练习</span>
       </button>
-      <button class="nav-item" data-sub="chinese" type="button">
-        <span class="nav-ico chinese"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 7.5 4.5 4.5 4.5 V18 C7.5 18 10 18.5 12 20 C14 18.5 16.5 18 19.5 18 V4.5 C16.5 4.5 14 5 12 6.5 Z"></path><path d="M12 6.5 V20"></path></svg></span>
-        <span>中考语文专项练习</span>
+      <button class="nav-item" data-view="task" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8.5L9 3.5 6 12H2"></path></svg>
+        <span>任务</span>
       </button>
-      <button class="nav-item" data-sub="english" type="button">
-        <span class="nav-ico english"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="3"></rect><path d="M9 16.5 V19 L12.5 16.5 Z"></path><path d="M10 13.2 L12 8.4 L14 13.2 M10.7 11.5 H13.3"></path></svg></span>
-        <span>中考英语专项练习</span>
+      <button class="nav-item" data-view="report" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7.5 16v-5"></path><path d="M12 16V8"></path><path d="M16.5 16v-3"></path></svg>
+        <span>报告</span>
       </button>
-      <button class="nav-item" data-sub="physics" type="button">
-        <span class="nav-ico physics"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></span>
-        <span>中考物理专项练习</span>
+      <button class="nav-item" data-view="settings" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        <span>设置</span>
       </button>
-      <button class="nav-item" data-sub="chemistry" type="button">
-        <span class="nav-ico chemistry"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.3h5.2"></path><path d="M10.6 3.3v5.3L5.5 18.4a1.95 1.95 0 0 0 1.75 2.85h9.5a1.95 1.95 0 0 0 1.75-2.85L13.4 8.6V3.3"></path><path d="M8.2 15.6h7.6"></path></svg></span>
-        <span>中考化学专项练习</span>
+      <button class="nav-item" data-view="about" type="button">
+        <svg class="nav-ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+        <span>关于</span>
       </button>
     </nav>
 
-    <div class="learn-records" id="learnRecords">
-      <div class="learn-records-head">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 3v18h18"></path>
-          <path d="M7 14l4-4 3 3 5-6"></path>
-        </svg>
-        学习记录
+    <div class="tips-card" id="tipsCard">
+      <div class="tips-head">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path></svg>
+        <span>小贴士</span>
       </div>
-      <div class="learn-grid">
-        <div class="learn-cell math"><span class="learn-ico">数</span><b id="cntMath">0</b><i>数学</i></div>
-        <div class="learn-cell chinese"><span class="learn-ico">语</span><b id="cntChinese">0</b><i>语文</i></div>
-        <div class="learn-cell english"><span class="learn-ico">英</span><b id="cntEnglish">0</b><i>英语</i></div>
-        <div class="learn-cell physics"><span class="learn-ico">物</span><b id="cntPhysics">0</b><i>物理</i></div>
-        <div class="learn-cell chemistry"><span class="learn-ico">化</span><b id="cntChemistry">0</b><i>化学</i></div>
+      <div class="tips-text" id="tipsText">先选专项、再选难度：难度只决定起点，不确定就从「基础」开始。</div>
+      <div class="tips-foot">
+        <div class="tips-dots" id="tipsDots"></div>
+        <button class="tips-next" id="tipsNext" type="button" title="下一条" aria-label="下一条"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></button>
       </div>
-      <div class="learn-total">累计 <b id="cntTotal">0</b> 道题</div>
-    </div>
-
-    <div class="records">
-      <div class="records-head">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <path d="M14 2v6h6"></path>
-          <path d="M8 13h8M8 17h5"></path>
-        </svg>
-        操作记录
-        <button type="button" class="rec-export-btn" id="btnExport">导出记录</button>
-        <button type="button" class="rec-export-btn" id="btnImport">导入记录</button>
-        <button type="button" class="rec-export-btn" id="btnSync">同步备份</button>
-        <input type="file" id="importFile" accept=".json,application/json" hidden>
-      </div>
-      <div class="rec-file" id="recFile">记录文件：正在连接本地服务…</div>
-      <div class="rec-hint" id="recHint" hidden></div>
-      <div class="update-card" id="updateCard"></div>
-      <div class="records-who">
-        <span>谁</span>
-        <input id="whoName" type="text" maxlength="12" placeholder="我" autocomplete="off">
-      </div>
-      <ul class="record-list" id="recordList"></ul>
     </div>
   </aside>
 
   <!-- ===== 右侧主区 ===== -->
   <main class="main">
-    <header class="main-top">
-      <div class="top-right">
-        <button id="btnSettings" class="nut-btn" type="button" title="设置" aria-label="设置">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span id="updateDot" class="update-dot" hidden></span>
-        </button>
-        <div id="settingsMenu" class="settings-menu">
-          <button class="menu-item" id="menuCheckUpdate" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-              <path d="M21 3v6h-6"></path>
-            </svg>
-            <span>检查更新</span>
-            <span id="checkDot" class="check-dot" hidden></span>
-          </button>
-          <button class="menu-item" id="menuAbout" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-            <span>关于</span>
-          </button>
-          <button class="menu-item" id="menuChangelog" type="button">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8 6h13M8 12h13M8 18h13"></path>
-              <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
-            </svg>
-            <span>更新日志</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
     <div class="stage">
-      <!-- 首页：5 秒科技感动图 -->
+      <!-- 练习（首页） -->
       <section id="view-home" class="view active">
-        <canvas id="techCanvas"></canvas>
+        <div class="page">
+          <h2 class="page-title">练习</h2>
+          <p class="page-sub">选择科目开始专项训练，提交后公布完整答案、解题过程与具体错因</p>
+
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="subjects" type="button">五科专项</button>
+            <button class="tab" data-tab="recent" type="button">最近练习</button>
+          </div>
+
+          <div class="search-card">
+            <input id="homeSearch" class="search-input" type="text" maxlength="30" placeholder="输入科目或专项关键词筛选，例如：数学、函数、电路…" autocomplete="off">
+            <button class="icon-btn" id="homeReset" type="button" title="清空筛选" aria-label="清空筛选">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"></path><path d="M16 4h2a2 2 0 0 1 2 2v2"></path><path d="M20 16v2a2 2 0 0 1-2 2h-2"></path><path d="M8 20H6a2 2 0 0 1-2-2v-2"></path><path d="M8 12h8"></path></svg>
+            </button>
+            <select id="homeSubjectSel" class="mini-field" title="科目">
+              <option value="">全部科目</option>
+              <option value="math">数学</option>
+              <option value="chinese">语文</option>
+              <option value="english">英语</option>
+              <option value="physics">物理</option>
+              <option value="chemistry">化学</option>
+            </select>
+            <button id="btnHomeSearch" class="btn-dark" type="button">搜索</button>
+          </div>
+
+          <div class="list-toolbar">
+            <span class="tb-left">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+              <span id="homeListTitle">全部科目</span>
+            </span>
+            <div class="tb-right">
+              <button class="tb-act" id="tbSearch" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>搜索</button>
+              <button class="tb-act" id="tbFav" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"></path></svg><span id="tbFavText">收藏</span></button>
+              <button class="tb-act" id="tbUp" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M6 11l6-6 6 6"></path></svg>上级</button>
+              <button class="tb-act" id="tbRefresh" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>刷新</button>
+              <button class="tb-act" id="tbHistory" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.2 2"></path></svg>练习历史</button>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <div id="homeSubjectList" class="subject-list"></div>
+            <div id="homeRecentList" class="recent-list" hidden></div>
+            <div id="homeEmpty" class="empty-state" hidden>
+              <svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg>
+              <div class="empty-title" id="homeEmptyTitle">还没有内容</div>
+              <div class="empty-sub" id="homeEmptySub">在上方输入关键词搜索，或切到「最近练习」查看记录</div>
+            </div>
+          </div>
+
+          <div class="bottom-actions">
+            <button id="btnHomeStart" class="btn-dark" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"></path><path d="M7.5 10.5L12 15l4.5-4.5"></path><path d="M4.5 19.5h15"></path></svg><span id="btnHomeStartText">开始练习</span></button>
+            <button id="btnHomeReport" class="btn-light" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7.5 16v-5"></path><path d="M12 16V8"></path><path d="M16.5 16v-3"></path></svg>学习报告</button>
+          </div>
+        </div>
       </section>
 
       <!-- 各科练习应用 -->
@@ -692,42 +996,182 @@
         <iframe class="app-frame" id="frameChemistry" data-src="chemistry.html" title="中考化学专项练习" hidden></iframe>
       </section>
 
+      <!-- 任务页 -->
+      <section id="view-task" class="view">
+        <div class="page">
+          <h2 class="page-title">任务</h2>
+          <p class="page-sub">按每日目标统计今天已完成的题数，达成后自动打卡</p>
+          <div class="cards">
+            <div class="card">
+              <div class="card-h">今日任务<span class="task-date" id="taskDate"></span></div>
+              <div class="task-big"><b id="taskDone">0</b><span>/ <i id="taskGoal">30</i> 题</span></div>
+              <div class="bar"><div class="bar-fill" id="taskBar"></div></div>
+              <div class="task-tip" id="taskTip">今天还没有练习，先从任意一科的基础题开始吧。</div>
+              <div class="task-btns">
+                <button class="btn-dark" id="taskGo" type="button">去完成今日任务</button>
+                <button class="btn-light" id="taskSetGoal" type="button">修改目标</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">打卡统计</div>
+              <div class="stat-row">
+                <div class="stat"><b id="taskStreak">0</b><span>连续打卡（天）</span></div>
+                <div class="stat"><b id="taskWeek">0</b><span>本周完成（题）</span></div>
+                <div class="stat"><b id="taskTotal">0</b><span>累计完成（题）</span></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">推荐下一步</div>
+              <p class="task-rec" id="taskRecText">五科都还没开始，推荐先从「中考数学专项练习」的基础题起步。</p>
+              <button class="btn-light" id="taskRecGo" type="button">去练「中考数学专项练习」</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 报告页 -->
+      <section id="view-report" class="view">
+        <div class="page">
+          <h2 class="page-title">报告</h2>
+          <p class="page-sub">学习记录与操作记录，只保存在本机，只增不减</p>
+          <div class="cards">
+            <div class="card learn-card">
+              <div class="learn-records" id="learnRecords">
+                <div class="learn-records-head">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-6"></path></svg>
+                  学习记录
+                </div>
+                <div class="learn-grid">
+                  <div class="learn-cell math"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 L19.5 17.5 H4.5 Z"></path><circle cx="12" cy="14" r="2.4"></circle></svg></span><b id="cntMath">0</b><i>数学</i></div>
+                  <div class="learn-cell chinese"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 7.5 4.5 4.5 4.5 V18 C7.5 18 10 18.5 12 20 C14 18.5 16.5 18 19.5 18 V4.5 C16.5 4.5 14 5 12 6.5 Z"></path><path d="M12 6.5 V20"></path></svg></span><b id="cntChinese">0</b><i>语文</i></div>
+                  <div class="learn-cell english"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="3"></rect><path d="M9 16.5 V19 L12.5 16.5 Z"></path><path d="M10 13.2 L12 8.4 L14 13.2 M10.7 11.5 H13.3"></path></svg></span><b id="cntEnglish">0</b><i>英语</i></div>
+                  <div class="learn-cell physics"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg></span><b id="cntPhysics">0</b><i>物理</i></div>
+                  <div class="learn-cell chemistry"><span class="learn-ico"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.3h5.2"></path><path d="M10.6 3.3v5.3L5.5 18.4a1.95 1.95 0 0 0 1.75 2.85h9.5a1.95 1.95 0 0 0 1.75-2.85L13.4 8.6V3.3"></path><path d="M8.2 15.6h7.6"></path></svg></span><b id="cntChemistry">0</b><i>化学</i></div>
+                </div>
+                <div class="learn-total">累计 <b id="cntTotal">0</b> 道题</div>
+              </div>
+              <div class="dist-list" id="repDist"></div>
+            </div>
+
+            <div class="card records-card">
+              <div class="records">
+                <div class="records-head">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13h8M8 17h5"></path></svg>
+                  操作记录
+                  <button type="button" class="rec-export-btn" id="btnExport">导出记录</button>
+                  <button type="button" class="rec-export-btn" id="btnImport">导入记录</button>
+                  <button type="button" class="rec-export-btn" id="btnSync">同步备份</button>
+                  <input type="file" id="importFile" accept=".json,application/json" hidden>
+                </div>
+                <div class="rec-file" id="recFile">记录文件：正在连接本地服务…</div>
+                <div class="rec-hint" id="recHint" hidden></div>
+                <div class="update-card" id="updateCard"></div>
+                <div class="records-who">
+                  <span>谁</span>
+                  <input id="whoName" type="text" maxlength="12" placeholder="我" autocomplete="off">
+                </div>
+                <ul class="record-list" id="recordList"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设置页 -->
+      <section id="view-settings" class="view">
+        <div class="page">
+          <h2 class="page-title">设置</h2>
+          <p class="page-sub">每日目标、版本更新与软件信息</p>
+          <div class="cards">
+            <div class="card">
+              <div class="card-h">每日目标</div>
+              <div class="setting-row">
+                <div class="sr-main">
+                  <div class="sr-name">每天做的题数</div>
+                  <div class="sr-desc">任务页按这个目标统计今日进度并自动打卡，范围 5–500 题</div>
+                </div>
+                <div class="stepper">
+                  <button id="goalMinus" type="button" aria-label="减少">−</button>
+                  <input id="goalInput" type="number" min="5" max="500" step="5" value="30" aria-label="每日目标题数">
+                  <button id="goalPlus" type="button" aria-label="增加">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">版本与更新</div>
+              <button class="setting-row clickable" id="menuCheckUpdate" type="button">
+                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg>
+                <span class="sr-main"><span class="sr-name">检查更新</span></span>
+                <span id="checkDot" class="check-dot" hidden></span>
+              </button>
+              <button class="setting-row clickable" id="menuChangelog" type="button">
+                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><path d="M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+                <span class="sr-main"><span class="sr-name">更新日志</span></span>
+              </button>
+              <button class="setting-row clickable" id="menuAbout" type="button">
+                <svg class="sr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span class="sr-main"><span class="sr-name">关于本软件</span></span>
+              </button>
+            </div>
+            <div class="card">
+              <div class="card-h">数据说明</div>
+              <p class="sr-desc">做题记录只增不减，保存在本机并写入「做题记录.txt」；导出、导入、同步备份在左侧「报告」页。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 关于页 -->
       <section id="view-about" class="view">
-        <div class="about-card">
-          <div class="about-symbol">
-            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-          </div>
-          <h2>关于 中考冲刺</h2>
-          <p class="about-desc">中考冲刺 · 五科专项刷题工作台，整合中考数学、中考语文、中考英语、中考物理、中考化学五套专项练习工具。每科按知识点专项练习，逐题定位错因并安排针对性训练，练习记录保存在当前浏览器中。</p>
-          <div class="about-version" id="aboutVersion">测试版 V1.0.7</div>
-          <p class="about-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
-          <div class="about-actions">
-            <button id="btnBackHome" class="btn btn-ghost" type="button">返回首页</button>
+        <div class="page">
+          <h2 class="page-title">关于</h2>
+          <p class="page-sub">中考冲刺 · 五科专项刷题工作台</p>
+          <div class="about-card">
+            <div class="about-symbol">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <h2>关于 中考冲刺</h2>
+            <p class="about-desc">中考冲刺 · 五科专项刷题工作台，整合中考数学、中考语文、中考英语、中考物理、中考化学五套专项练习工具。每科按知识点专项练习，逐题定位错因并安排针对性训练，练习记录保存在当前浏览器中。</p>
+            <div class="about-version" id="aboutVersion">测试版 V1.0.8</div>
+            <p class="about-note">版本说明：版本号只在发布新版本时更新——每次在第二个小数点后随机增加 1–9（达到 10 时向前进一位），日常打开、刷新、重开都不会变化。</p>
+            <div class="about-update" id="aboutUpdate">
+              <div class="upd-line">
+                <button id="btnCheckUpdate" class="btn btn-dark btn-sm" type="button">检查更新</button>
+                <span class="upd-text" id="updText">点这里向 GitHub 查询是否有新版本</span>
+              </div>
+              <div class="upd-bar" id="updBar" hidden><div class="upd-fill" id="updFill"></div></div>
+            </div>
+            <div class="about-actions">
+              <button id="btnBackHome" class="btn btn-ghost" type="button">返回首页</button>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- 更新日志页 -->
       <section id="view-changelog" class="view">
-        <div class="changelog-card">
-          <div class="changelog-head">
-            <div class="about-symbol">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 6h13M8 12h13M8 18h13"></path>
-                <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
-              </svg>
+        <div class="page">
+          <h2 class="page-title">更新日志</h2>
+          <p class="page-sub">每次更新对应的版本说明</p>
+          <div class="changelog-card">
+            <div class="changelog-head">
+              <div class="about-symbol">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 6h13M8 12h13M8 18h13"></path>
+                  <path d="M3 6h.01M3 12h.01M3 18h.01"></path>
+                </svg>
+              </div>
+              <h2>更新日志</h2>
             </div>
-            <h2>更新日志</h2>
-          </div>
-          <p class="changelog-sub">每次更新对应的版本说明 · 当前版本：<b id="clCurVer">build57 · 迭代57</b></p>
-          <ul class="changelog-list" id="changelogList"></ul>
-          <div class="about-actions" style="margin-top:14px;">
-            <button id="btnBackHome2" class="btn btn-ghost" type="button">返回首页</button>
+            <p class="changelog-sub">当前版本：<b id="clCurVer">build70 · 迭代70</b></p>
+            <ul class="changelog-list" id="changelogList"></ul>
+            <div class="about-actions" style="margin-top:14px;">
+              <button id="btnBackHome2" class="btn btn-ghost" type="button">返回首页</button>
+            </div>
           </div>
         </div>
       </section>
@@ -785,12 +1229,12 @@
    * 与旧的三段数字版号（1.000.150）相比，用户一眼就能看出这是第几次迭代 */
   function versionStr() { return "build" + ZK_BUILD + " · 迭代" + ZK_ITER; }
   /* 关于页展示的对外版本号：只在发布新版本时改这一行（第二个小数点后随机加 1–9，满 10 进位） */
-  var ABOUT_VERSION = "1.0.7";
+  var ABOUT_VERSION = "1.0.8";
   /* 构建号：每推出版本更新时 +1，新文件首次打开即递增一次版本号 */
-  var ZK_BUILD = 57;
-  var ZK_ITER = 57;
+  var ZK_BUILD = 80;
+  var ZK_ITER = 80;
   /* 本次推出的真实时间（部署时刻写入；更新日志与本地版本记录均以此为准） */
-  var ZK_PUSH_AT = "2026-12-05 20:43";
+  var ZK_PUSH_AT = "2027-01-01 08:00";
   function loadVersion() {
     /* 纯读取：返回当前已生效的版本号（无副作用） */
     var v = loadJSON(K_VER, null);
@@ -855,6 +1299,13 @@
       else if (sub.indexOf("化学") >= 0) stat.chemistry += n;
       else stat.english += n;
     }
+    /* 专项页每做一题就把累计答题写进自己的进度存储，而操作记录要等一组做完才登记一次，
+       于是还没点「结束并看总结」时左栏学习记录会一直是 0，看上去像"根本没记录"。
+       这里把两边取较大值，学习记录始终与专项页里显示的累计答题数一致。 */
+    var _pt = profileTotals();
+    stat.math = Math.max(stat.math, _pt.math);
+    stat.physics = Math.max(stat.physics, _pt.physics);
+    stat.chemistry = Math.max(stat.chemistry, _pt.chemistry);
     putCnt("cntMath", stat.math);
     putCnt("cntChinese", stat.chinese);
     putCnt("cntEnglish", stat.english);
@@ -863,6 +1314,7 @@
     var total = stat.math + stat.chinese + stat.english + stat.physics + stat.chemistry;
     $("cntTotal").textContent = total >= 10000 ? total.toLocaleString("en-US") : String(total);
     $("cntTotal").title = total.toLocaleString("en-US") + " 道题";
+    if (typeof refreshShellData === "function") { try { refreshShellData(); } catch (e0) {} }
   }
   /* 四位数以上自动缩小字号、十万以上改用「万」，保证数字始终留在卡片边框内 */
   function putCnt(id, n) {
@@ -892,9 +1344,14 @@
     if (hasPendingUpdate()) { el.hidden = true; el.innerHTML = ""; return; }
     var v = loadJSON(K_VER, null);
     var ver = (v && v.str) ? v.str : "";
-    var top = CHANGELOGS && CHANGELOGS[0] ? CHANGELOGS[0] : null;
+    /* 取 build 最大的条目，避免新条目写在数组其他位置后侧栏提示旧内容 */
+    var top = null;
+    for (var ti = 0; ti < (CHANGELOGS || []).length; ti++) {
+      var tc = CHANGELOGS[ti];
+      if (!top || (tc.b || tc.build || 0) > (top.b || top.build || 0)) top = tc;
+    }
     if (!top) { el.hidden = true; el.innerHTML = ""; return; }
-    var html = '<div class="uc-head"><b>' + esc(ver) + "</b><i>" + esc(top.t) + "</i></div><ul class='uc-list'>";
+    var html = '<div class="uc-head"><b>' + esc(ver) + "</b><i>" + esc(top.t || top.title) + "</i></div><ul class='uc-list'>";
     (top.items || []).forEach(function (it) { html += "<li>" + esc(it) + "</li>"; });
     html += "</ul>";
     el.innerHTML = html;
@@ -902,7 +1359,7 @@
   }
 
   /* ================= 视图切换 ================= */
-  var VIEWS = ["view-home", "view-app", "view-about", "view-changelog"];
+  var VIEWS = ["view-home", "view-app", "view-task", "view-report", "view-settings", "view-about", "view-changelog"];
   var SUB_META = {
     math:    { name: "中考数学专项练习", frame: "frameMath" },
     chinese: { name: "中考语文专项练习", frame: "frameChinese" },
@@ -911,18 +1368,29 @@
     chemistry: { name: "中考化学专项练习", frame: "frameChemistry" },
   };
   var loaded = {};
+  function setNav(view) {
+    document.querySelectorAll(".nav-item").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-view") === view);
+    });
+  }
+  var NAV_OF_VIEW = {
+    "view-home": "home", "view-app": "home", "view-task": "task", "view-report": "report",
+    "view-settings": "settings", "view-about": "about", "view-changelog": "settings"
+  };
   function showView(id) {
     VIEWS.forEach(function (v) {
       var el = $(v);
       if (el) el.classList.toggle("active", v === id);
     });
-    if (id !== "view-home") { pauseCanvas(true); }
-    else { resize(); pauseCanvas(false); }
+    setNav(NAV_OF_VIEW[id] || "home");
+    if (id === "view-home") { try { renderHome(); } catch (e) {} }
+    if (id === "view-task") { try { renderTask(); } catch (e) {} }
+    if (id === "view-report") { try { renderReport(); } catch (e) {} }
+    if (id === "view-settings") { try { renderSettings(); } catch (e) {} }
+    var host = $(id);
+    if (host) { try { host.scrollTop = 0; } catch (e2) {} }
   }
-  function goHome() {
-    showView("view-home");
-    document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.remove("active"); });
-  }
+  function goHome() { showView("view-home"); }
   /* 页面加载后立即预加载三个学科应用（后台加载不阻塞首页渲染），
    * 点击板块时秒级切换，无需再等待应用加载（原首次点击才加载，数学页约 10 秒延迟） */
   function preloadFrames() {
@@ -954,47 +1422,371 @@
     Object.keys(SUB_META).forEach(function (k) {
       $(SUB_META[k].frame).hidden = (k !== sub);
     });
-    document.querySelectorAll(".nav-item").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-sub") === sub);
-    });
+    homeSelected = sub;
     showView("view-app");
+  }
+  function openAbout() {
+    var av = $("aboutVersion");
+    if (av) av.textContent = "测试版 V" + ABOUT_VERSION;
+    showView("view-about");
   }
 
   document.querySelectorAll(".nav-item").forEach(function (btn) {
-    btn.addEventListener("click", function () { openSubject(btn.getAttribute("data-sub")); });
+    btn.addEventListener("click", function () {
+      var v = btn.getAttribute("data-view");
+      if (v === "home") { goHome(); return; }
+      if (v === "task") { showView("view-task"); return; }
+      if (v === "report") { showView("view-report"); return; }
+      if (v === "settings") { showView("view-settings"); return; }
+      if (v === "about") { openAbout(); return; }
+    });
   });
   $("brandHome").addEventListener("click", goHome);
-  $("btnBackHome").addEventListener("click", goHome);
 
-  /* ================= 设置（螺母按钮）与关于 ================= */
-  var menu = $("settingsMenu");
-  $("btnSettings").addEventListener("click", function (e) {
-    e.stopPropagation();
-    /* 点击设置按钮始终打开菜单；升级入口移至「检查更新」（有新版本时该项显示红点） */
-    menu.classList.toggle("open");
-  });
+  /* ===== 设置页里的「检查更新 / 更新日志 / 关于」 ===== */
   $("menuCheckUpdate").addEventListener("click", function () {
-    menu.classList.remove("open");
     if (hasPendingUpdate()) {
       $("updateModal").hidden = false;
     } else {
       alert("已是最新版本（" + loadVersion() + "）。");
     }
   });
-  $("menuAbout").addEventListener("click", function () {
-    menu.classList.remove("open");
-    $("aboutVersion").textContent = "测试版 V" + ABOUT_VERSION;
-    showView("view-about");
-  });
+  $("menuAbout").addEventListener("click", openAbout);
+
+  /* ===== 关于页 · 检查更新（连 GitHub，下载完自动替换旧版本） ===== */
+  (function () {
+    var btn = $("btnCheckUpdate");
+    if (!btn) return;
+    var txt = $("updText");
+    var bar = $("updBar");
+    var fill = $("updFill");
+    var busy = false;
+    var mb = function (n) { return (Math.max(0, Number(n) || 0) / 1048576).toFixed(1) + " MB"; };
+
+    function setText(s, cls) {
+      if (!txt) return;
+      txt.textContent = s;
+      txt.className = "upd-text" + (cls ? " " + cls : "");
+    }
+    function setPct(p) {
+      if (bar) bar.hidden = false;
+      if (fill) fill.style.width = Math.max(0, Math.min(100, Number(p) || 0)) + "%";
+    }
+
+    if (typeof window.zkUpdate === "undefined") {
+      btn.addEventListener("click", function () {
+        setText("当前是网页版，不能自己替换安装包；请到 GitHub 下载新版安装程序。", "warn");
+      });
+      return;
+    }
+
+    window.zkUpdate.onProgress(function (pct, got, total) {
+      setPct(pct || 0);
+      if (pct === null || typeof pct === "undefined") {
+        setText("正在下载安装包… " + mb(got));
+      } else {
+        setText("正在下载新版本… " + pct + "%" + (total ? "（" + mb(got) + " / " + mb(total) + "）" : ""));
+      }
+    });
+
+    btn.addEventListener("click", async function () {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      if (bar) bar.hidden = true;
+      if (fill) fill.style.width = "0%";
+      setText("正在向 GitHub 查询最新版本…");
+      try {
+        var r = await window.zkUpdate.check();
+        if (!r || !r.ok) {
+          setText("检查失败：" + ((r && r.error) || "网络不可用") + "。请确认网络后再试。", "err");
+          return;
+        }
+        if (!r.hasUpdate) {
+          setText("已是最新版本（V" + r.current + "），无需更新。", "ok");
+          return;
+        }
+        setText("发现新版本 V" + r.latest + "（当前 V" + r.current + "），开始下载…", "warn");
+        var d = await window.zkUpdate.download();
+        if (!d || !d.ok) {
+          setText("下载失败：" + ((d && d.error) || "未知原因"), "err");
+          return;
+        }
+        if (d.noUpdate) {
+          setText("已是最新版本（V" + r.current + "），无需更新。", "ok");
+          return;
+        }
+        setPct(100);
+        setText("下载完成，正在关闭软件并安装 V" + (d.latest || r.latest) + "…装好后会自动重新打开。", "ok");
+        var ret = await window.zkUpdate.install();
+        if (!ret || !ret.ok) {
+          setText("安装没能启动：" + ((ret && ret.error) || "未知原因") + "，可到 GitHub 手动下载安装包。", "err");
+        }
+      } catch (e) {
+        setText("更新出错：" + ((e && e.message) || e), "err");
+      } finally {
+        busy = false;
+        btn.disabled = false;
+      }
+    });
+  })();
   $("menuChangelog").addEventListener("click", function () {
-    menu.classList.remove("open");
     renderChangelog();
     showView("view-changelog");
   });
-  $("btnBackHome2").addEventListener("click", goHome);
+  $("btnBackHome").addEventListener("click", goHome);
+  if ($("btnBackHome2")) $("btnBackHome2").addEventListener("click", goHome);
 
   /* ================= 更新日志 ================= */
   var CHANGELOGS = [
+    {
+      build: 80,
+      title: "版本号升到 1.0.8，源码整体同步到 GitHub",
+      items: [
+        "对外版本号从「测试版 V1.0.7」推进到「测试版 V1.0.8」，安装包的版本号同步改成 1.0.8",
+        "「关于」页的检查更新现在能对照到 GitHub 上的 1.0.8：装的是 1.0.7 时点它会提示发现新版本并自动下载安装，装的是 1.0.8 时提示已是最新",
+        "GitHub 仓库同步了这一次的全部改动：主进程、网页资源、对话框、更新桥、动效样式一份不落，桌面软件源码与工作台页面两个目录都按本地最新内容更新",
+        "题库、判分、错因、做题记录与答题流程没有改动"
+      ]
+    },
+    {
+      build: 79,
+      title: "关于页能真检查更新了",
+      items: [
+        "「关于」页新增一个「检查更新」按钮，点一下就真的去 GitHub 上查最新发布，不再只是照着本地版本号回一句「已是最新」",
+        "已经是最新时，按钮下面直接显示「已是最新版本（V1.0.7），无需更新」",
+        "真有新版本时，会显示「发现新版本 Vx.x.x（当前 V1.0.7）」，随后自动下载安装程序（带百分比与已下载大小的进度条），下完自动关掉软件、装到原来的目录替换旧版本，装好自动重新打开",
+        "替换前会把「做题记录.txt」和「做题记录_备份.json」备份到临时目录，装完再拷回去，做题记录不会因为覆盖安装而丢",
+        "网页版没有安装权限，点这个按钮只会提示去 GitHub 下载；题库、判分、错因、记录和答题流程都没动"
+      ]
+    },
+    {
+      build: 78,
+      title: "给界面加了一层动效，切换更顺滑",
+      items: [
+        "以前切科目、进专项是「啪」一下直接换页，现在页面进入时会轻轻淡入并向上浮一点点（0.26 秒），换页不再跳",
+        "科目行、专项卡、难度卡、统计卡鼠标移上去会轻抬 2–3px、阴影加深，移开自动回落，用来提示这块可以点",
+        "按钮按下会缩到 0.97 再弹回；左侧栏的学科图标鼠标移上去放大 8%，品牌方块保持原来的轻旋转",
+        "滚动条换成细一点的圆角滑块，长列表拖动更跟手",
+        "列表在进入时依次淡入（每项间隔 40 毫秒），只播一次、不拦点击；若 Windows 里开了「减少动态效果」，动画会自动关闭",
+        "只动了过渡与动画，颜色、字号、间距、题库、判分、错因、记录和答题流程都没有改"
+      ]
+    },
+    {
+      build: 77,
+      title: "去掉窗口顶部那行菜单",
+      items: [
+        "之前窗口最上面一直横着一条「文件 / 工具 / 视图 / 帮助」，占掉一行高度，整个窗口看着也更像记事本那类通用软件",
+        "现在整条应用菜单已经撤掉：标题栏下面直接就是软件自己的侧边栏和内容区，右上角的最小化 / 最大化 / 关闭三个系统按钮照旧保留",
+        "菜单里原来那几项在软件里都有对应位置——「关于」「更新日志」在左侧栏的「设置」和「关于」里；做题记录就是软件所在文件夹里的「做题记录.txt」，直接打开即可",
+        "题库、难度、判分、错因、记录与答题流程未动"
+      ]
+    },
+    {
+      build: 76,
+      title: "换成软件自己的对话框",
+      items: [
+        "以前点「退出本次练习」「结束本次训练」「先选一个答案」「还没选完也提交」这些地方，弹出来的是系统自带的灰白方框，字体、按钮和软件其他地方完全不是一套",
+        "现在做了本软件专属的对话框：白色卡片、16px 圆角、一圈浅灰细边配柔和投影，左上角一枚学科蓝渐变图标，正文 13px 灰字，右下角「取消 / 确定」两颗按钮，主按钮用软件同款黑底白字",
+        "交互细节补齐：出现时轻微上浮放大并淡入，Esc 等于取消，Enter 等于确定，点卡片外的空白处也能取消，按钮带焦点框，一次只显示一个框、多余的排队",
+        "覆盖范围：数学、语文、英语、物理、化学里所有提示与二次确认，包括「该组合暂无题目」「先选一个答案，再点提交」「还没有答任何题」「退出本次练习」「结束本次训练」「还有 N 道题没选，仍然提交」，以及首页的检查更新与导入导出提示",
+        "五个学科页在右侧窗口里运行，弹框会自动转到最外层居中显示，不会被窗口边界裁掉一半",
+        "窗口顶栏菜单里的「关于本软件」「还没有做题记录」「端口被占用」「启动失败」也换成同一套自绘对话框，软件不再调用系统对话框",
+        "题库、难度、判分、错因、记录与答题流程未动"
+      ]
+    },
+    {
+      build: 75,
+      title: "小贴士挪到「关于」下方",
+      items: [
+        "左栏「小贴士」轮播卡原来被自动外边距顶到了侧栏最底部，和上面的导航隔着一大片空白",
+        "现在取消自动顶底，改成固定 14px 上间距，卡片紧跟在「关于」这一项下面，导航与卡片连成一段",
+        "卡片本身的样式、五条文案轮播、左右翻页按钮、窄屏下隐藏的规则都没改；题库、难度、判分、记录与答题流程未动"
+      ]
+    },
+    {
+      build: 74,
+      title: "关于页的学科图标修好",
+      items: [
+        "数学「关于本模块」中间那个 64px 方块一直是空底：样式里只写了尺寸和圆角，没写背景和前景色，图标就按深墨色画在白方块上，看着像一个黑符号贴在白底里",
+        "现在补上各科渐变色底、图标转白、去掉旧的重投影：数学蓝、物理深蓝、化学紫，和顶栏（及侧栏）的学科图标同一套配色",
+        "英语页原本自带绿色渐变底，这次把圆角和字色一起对齐（18px 圆角、白字 700、去斜体）",
+        "语文「关于」原来是一个 48px 浅灰圆配灰图标，改成同样的橙色渐变方块配白色图标",
+        "五科的关于页逐个截图核对过；题库、难度、判分、错因、记录与答题流程未动"
+      ]
+    },
+    {
+      build: 73,
+      title: "练习页字体与顶栏和主页对齐",
+      items: [
+        "上一版只把练习页的字体变量改成了系统无衬线，但样式表里 build66 的「全局细宋体」是带 !important 的强制规则、优先级更高，所以各科实际显示仍是宋体，看着和主页不是一套；这次把那条强制规则顶掉，数学、语文、英语、物理、化学五页全部回到主页同一套无衬线字体",
+        "字号字重按主页重排：一级标题 26px/800，卡片标题 14/700，说明文字 12.5px 灰字，正文 13.5px，统计数字 700 并加等宽对齐",
+        "练习页顶部原来那条 72px 的独立标题条压成和外层一样的 52px 白顶栏：图标 30px 圆角 8、科目名 15/600、副标题 11px 灰字，内容宽度从 1080 放到 1180，和白卡列表同宽",
+        "语文页顶栏同步改成同一条 52px 白条，标题与图标尺寸跟其他四科一致",
+        "题库、四档难度、判分、错因、训练路线和做题记录一条都没动，只改字体与顶栏"
+      ]
+    },
+    {
+      build: 72,
+      title: "语文学习记录修好，首页去掉自动刷题按钮",
+      items: [
+        "语文「学习记录」页不再一打开就报错：逐题补录进去的记录以前缺难度、开始/结束时间与记录编号，记录页读不到就崩（先是读不到难度名、补上后又报无效时间），现在写入时一并补齐，旧的那几条按「基础」补全，点开就是正常列表",
+        "记录条目标题改成「字音字形 · 基础」这样带专项名和难度的写法，不再只剩「练习」两个字；正确率、题数、时间都照常显示",
+        "首页底部那排去掉了「自动刷题」按钮，只剩「开始练习」和「学习报告」，配合「关于」按钮在全屏下也能完整显示，不再被挤出画面",
+        "自动刷题功能本身没取消：桌面上的「自动刷题」快捷方式、离线版文件夹里的「自动刷题.bat」照旧双击可用",
+        "五科练习页的工具页皮肤、题库、四档难度、判分、错因与训练流程都没有改动"
+      ]
+    },
+    {
+      build: 71,
+      title: "五科练习页统一工具页风格",
+      items: [
+        "数学、物理、化学、英语四个练习页换成和外壳一致的工具页皮肤：浅灰蓝底、白卡细边、深墨黑主按钮、系统无衬线字体，原来的暖米纸底、玻璃质感、扫光与浮动动效全部去掉",
+        "专项图标统一成各科渐变方块（数学蓝、语文橙、英语绿、物理深蓝、化学紫）配白色线性图标，选中态、难度卡、选项、提交与翻页按钮、进度条同步改成同一套配色",
+        "语文页单独补了一层等价皮肤，压在所有历史样式补丁之后：顶栏、主页、难度区、答题页的页码与当前题高亮一起改，之前强制的宋体与暖米底一并去掉",
+        "题库、四档难度、答题流程（提交 → 公布答案与错因 → 下一题）和做题记录逻辑都没有改动，只换外观"
+      ]
+    },
+    {
+      build: 70,
+      title: "语文每题都能记住（修正重做同一题漏记）",
+      items: [
+        "修复「语文做完一题，语文主页和学习记录还是 0」：上一版按「题号 + 题干」去重，同一道题第二次做就被当成已记录跳过；现在改成按「本次练习 + 题号 + 题干」判重，换一组、退出再进、重做同一道题都会正常记一次",
+        "语文页只在自己整组交卷时才写一次统计，所以中途退出什么都不留；现在每批改一道题就单独记一条，主页的累计答题、总正确率、已练专项立刻更新",
+        "父页面每秒还会主动催一次语文页的扫描，页面内的观察漏了就靠这一路补上，做完一题最多 1 秒进账，左栏学习记录与 做题记录.txt 同步更新",
+        "整组交卷时语文页会写一条含全部题目的汇总，这里把同专项、半小时内的逐题条目收掉，同一道题不会被算成两遍",
+        "语文题库、四档难度、界面样式与其他四科都没有改动"
+      ]
+    },
+    {
+      build: 69,
+      title: "语文做一题记一题",
+      items: [
+        "修复「语文做完一题，语文主页累计答题和学习记录都还是 0」：语文页原来只在整组做完时才统计一次，做一两题就退出什么都不留",
+        "语文每道题批改后立即记进它自己的练习记录（按题目去重，同一题不会被记两次），语文主页的累计答题、总正确率、已练专项立刻跟着涨",
+        "左栏学习记录与做题记录.txt 同步更新：语文也和数学、物理、化学一样，做一题记一题，不再等整组结束",
+        "语文题库、四档难度、界面样式与其他学科都没有改动，刷新或重新进入不会重复计数"
+      ]
+    },
+    {
+      build: 68,
+      title: "学习记录与专项记录对齐",
+      items: [
+        "修复「专项页里明明做了题、左栏学习记录和做题记录.txt 还是 0」：以前只有点「结束并看总结」才登记一次操作记录，做完几题直接退出就什么都留不下",
+        "学习记录现在直接读数学、物理、化学各专项页里的累计答题数，和专项页顶部显示的累计答题、正确率完全对得上，做题后 1 秒内刷新",
+        "操作记录按差额补登记：专项页累计 N 题、记录里只有 M 题时补一条差额记录，只追加、不改写旧条目，合计题数不会翻倍",
+        "仍只补差额、不重复累加：已有一组练习记录时不会再叠一遍，历史记录一条不删，记录只增不减",
+        "语文、英语保持各自原有的记录上报不动，三科界面、题库与字体样式均未改动"
+      ]
+    },
+    {
+      build: 67,
+      title: "语文主页顶栏与其他学科对齐",
+      items: [
+        "语文主页顶栏标题从 800 粗体改成细宋体 400，和数学、物理、化学顶栏同一个字重，不再是那种又黑又重的老版标题",
+        "右上「学习记录」「设置」改成与学科顶栏同款按钮：42×42、圆角 11px、白底配米色描边，悬停变蓝边蓝字，与数学顶栏那颗按钮完全同一套规格",
+        "「学习记录」去掉长条文字只留图标，顶栏不再出现一个长胶囊加一个小方块的混搭，两枚按钮等宽等高、间距与其他学科一致",
+        "顶栏底色、分割线、学科图标渐变、副标题文案沿用统一后的样式；语文主页其余区块（横幅、四张统计卡、专项卡、难度卡）一个字都没动",
+        "语文题库、四档难度、选项与判分逻辑、做题记录均为 0 的状态也都没动"
+      ]
+    },
+    {
+      build: 65,
+      title: "语文扩成四档难度，题库重建成 7200 道",
+      items: [
+        "语文从原来 3 档难度扩成 4 档：打底（基础）、提升（进阶）、冲刺（拔尖）、登顶（巅峰）。第四档专做跨篇目综合——同一道题要同时读两篇、按多个条件比较取舍，不再只是单句识记",
+        "题库按四档重做，6 个专项 × 4 档 × 300 题 = 7200 道。古诗文默写、古诗词鉴赏、文言文阅读、现代文阅读、字音字形、病句与成语，每个专项的四档各 300 道，专项卡片上直接标「1200 道题 · 4 个难度」",
+        "同一专项的四档不再是同一批题换标签：基础档考单句识记与直接判断，进阶档考理解性运用，拔尖档考辨析与排除，巅峰档考跨篇目综合，四档之间没有一道重复题",
+        "古诗文默写第四档按默写能力重做：跨篇同主题补写、给篇目定位补写、只给首字的限字默写、跨篇易错字四选一、两联错字定位、情境选联，不再混入诗歌鉴赏手法题",
+        "字音字形把「选出有错别字的一项」改成一对一错三对，答案唯一；鉴赏与阅读里「选出有误的一项」也全部改成只有一处错，避免出现多个可选项",
+        "每道题的题型标签改为按真实考法显示（跨篇同主题补写、限字默写、错字定位、情境运用等），不再是知识点名",
+        "四档难度卡片、题库总数、专项卡片题量都按新题库自动算，首页 7200 与专项 1200 都是实际数量"
+      ]
+    },
+    {
+      build: 66,
+      title: "全站字换成细宋体，首页底部按钮不再被挤掉",
+      items: [
+        "整个工作台的字体从雅黑 Light 换成系统自带的「宋体 / SimSun / NSimSun」细宋体，字重统一 400，全部是 Windows 自带字体，不引入任何网络字体、也不涉及授权字体",
+        "覆盖首页、数学 / 物理 / 化学（共用样式表）、语文主页与做题页、五科演示页、自动刷题页，以及数理配图里 SVG 上的标注文字，全站同一套字体栈",
+        "等宽数字改用宋体本身并保留等宽数字特性，学习记录的计数、记录时间仍对齐，不再混进 Consolas 异味",
+        "首页删掉上面那排「全部科目」按钮：它的内容和下方科目列表完全重复，删掉后腾出的高度让底部「开始练习 / 关于」在 900 高窗口与全屏下都完整露出",
+        "首页列表区改为可内部滚动、底部按钮固定不被压缩，窗口再矮也不会把按钮顶出可视区；跳转状态选择还是逐个点科目卡片，功能一条没少"
+      ]
+    },
+    {
+      build: 64,
+      title: "全部文字换成细体（雅黑 Light）",
+      items: [
+        "整个工作台的文字统一换成系统自带的「微软雅黑 Light / Microsoft YaHei UI Light」细体，字重压到 400，原来满屏的 700 / 800 加粗全部取消，正文、说明、记录、状态、数字都比之前细一档",
+        "页面标题、科目名、导航项、按钮文字保留标准雅黑（Regular 400）而不是最细档，字号与深色本身就能拉开层次，不至于整页发飘",
+        "等宽数字（学习记录的计数、记录时间、代码块）仍用 Consolas，只去掉加粗，数字依然等宽对齐",
+        "覆盖全部页面：首页、数学 / 物理 / 化学（共用样式表）、语文主页与学习记录页、五科演示页、自动刷题页，字体全部来自系统，没有任何网络字体或外链",
+        "字号、间距、配色、布局、图标与所有交互一律未动"
+      ]
+    },
+    {
+      build: 63,
+      title: "学习记录里的科目图标换成主页图标",
+      items: [
+        "左栏「学习记录」里五个科目的方块，原来写的是「数 / 语 / 英 / 物 / 化」单字，现在换成和科目主页完全同一套线性图标：三角尺（数学）、书本（语文）、对话卡片（英语）、原子轨道（物理）、烧瓶（化学）",
+        "图标逐条沿用主页那份 SVG 路径，只把尺寸调到 13px、线条略加粗，塞进原来 22×22 的彩色方块里，渐变色、圆角、卡片尺寸与下方科目名一个字都没动",
+        "计数数字（含超长数字自动缩小字号的处理）、悬停抬起效果、「累计 X 道题」都保持原样"
+      ]
+    },
+    {
+      build: 62,
+      title: "左栏五科收进「专项」分组按钮",
+      items: [
+        "左栏最上面新增一个「专项」按钮：13px 灰色加粗字（#8A93A6）+ 22px 浅灰圆角小图标 + 右侧箭头，hover 变深灰底、展开时底色 #EFF1F4",
+        "原来五科的入口全部收进这个按钮下面，变成一层缩进的分组（左侧一条 1px 虚线引导线），图标与渐变色、字号、悬停位移、选中高亮都保持原样",
+        "点击「专项」展开/收起五科，箭头同时旋转 90°，展开高度有 0.26s 平滑过渡；状态记在本地，下次打开保持上次的展开状态，默认收起",
+        "从首页点任意一科进入时分组会自动展开，保证当前科目的高亮状态看得见；窄屏（≤768px）侧栏收成图标轨时分组标题自动隐藏、五科图标始终显示",
+        "顶栏、学习记录、操作记录、版本号位置都没有动"
+      ]
+    },
+    {
+      build: 61,
+      title: "语文主页顶栏改成其他学科的样式",
+      items: [
+        "语文主页原来是自带的一套顶栏：32px 蓝紫渐变方块、单行衬线标题「中考语文 · 专项刷题」，右边还挂着一个「开始练习」页签和自己画的齿轮小按钮",
+        "现在顶栏按数学/物理/化学共用的 .topbar 重做：40×40 圆角 11px 的渐变方块（语文学科色 #B45309→#D97706→#FBBF24，与左侧栏语文图标同一套色），配两行品牌「中考语文专项练习 / 专项训练 · 错因定位 · 薄弱点强化」",
+        "内层宽度、左右内边距改成与其他学科一致的 1060px / 12px 22px，底色 rgba(246,242,233,.92) 半透明纸白加 #E5DFD0 下分割线，滚动时同样保持吸顶",
+        "右侧按钮统一成 42px 高、圆角 11、白底 1px #E5DFD0 边框、灰蓝色图标，hover 变浅蓝底；与底部开始栏重复的「开始练习」页签已去掉，学习记录与设置保留",
+        "语文主页正文（纸白底、Hero、四格统计、专项网格、难度网格、吸底开始栏）沿用上一版已对齐的样式，本次没有改动"
+      ]
+    },
+    {
+      build: 60,
+      title: "侧栏品牌图标恢复成 38×38",
+      items: [
+        "侧栏顶上那个蓝色渐变方块原来被右侧标题挤成了 30×38 的窄条：圆角、渐变、投影都对，只是不方了",
+        "原因：它和标题在同一行横向排列，自身允许被压缩；「Deng-Yx Workstation」15px 加粗后占 167px，这一行只剩 207px，图标就被压掉 8px",
+        "改法：给图标加上不收缩的固定宽度（flex: 0 0 38px），实测现在就是 38×38；hover 的旋转 -8°、放大 1.08 与蓝色投影都照旧",
+        "顺手按规格把侧栏与顶栏实测了一遍：248px 宽、白底、右侧 #E8EAED 1px 分割线、内边距 18/12/14，品牌两行 15px 加粗与 11px #9AA0A6，五项导航 44px 高、圆角 8、间距 4，图标块 30×30 圆角 8 与五科渐变色值，主区 52px 白顶栏，全部一致，其余没有改动"
+      ]
+    },
+    {
+      build: 59,
+      title: "首页去掉「自动刷题」按钮",
+      items: [
+        "首页顶部「全部科目 / 自动刷题」这一行里的「自动刷题」标签已删掉，现在只剩「全部科目」，那一行不再是一个可切换的选项卡组",
+        "首页底部「开始练习 / 自动刷题 / 关于」里的「自动刷题」按钮也一并删掉，现在只剩「开始练习」和「关于」两个按钮",
+        "自动刷题本身没有取消：桌面上的「自动刷题」快捷方式、离线版文件夹里的「自动刷题.bat」照旧双击可用，跑出来的题照样写进 做题记录.txt 和左栏累计",
+        "五科入口与题库、判分、错因、训练、第六行「规格界面演示」入口、左栏累计数据与学习记录全部未动；本次只删了首页这两个按钮和它们对应的点击代码"
+      ]
+    },
+    {
+      build: 58,
+      title: "首页新增「规格界面演示」入口",
+      items: [
+        "现在可以直接在软件里看那套按规格复刻的界面了：首页最下面多了第六行「规格界面 · 五科工作台演示」，点一下会另开一个独立窗口，里面是完整的工作台——五科导航、学习记录、操作记录、科技感首页，以及专项、难度、答题、判定、训练、报告、自动刷题的整条流程",
+        "这个演示窗口用的是页面里写好的示例数据（数学 12840 道、累计 16050 道等），只做界面演示：不读你现有的题库，不写做题记录，也不碰 做题记录.txt；关掉窗口就回到原来的工作台，什么都不变",
+        "演示窗口开出来和你平时用的窗口一样大（1440×920），窗口标题就是「Deng-Yx Workstation · 五科专项刷题工作台」；窗口拉窄时侧栏会自动收成图标，主区不会被挤坏",
+        "答题流程照规格来：选中只高亮并出现「提交」，点提交才判定对错，然后才出「下一题」；判定后同时给出正确答案、解题过程和按你所选错误项定位的错因",
+        "首页原来的五科入口、题库、判分、错因、训练、自动刷题、左栏累计数据与 做题记录.txt 全部未动；演示窗口是并列入口，不是替换"
+      ]
+    },
     {
       build: 57,
       title: "英语「关于」页版本号改由发布决定",
@@ -1189,8 +1981,10 @@
       if (v) shownBuild = (v.build || 0);
     }
     var html = "";
-    for (var i = 0; i < CHANGELOGS.length; i++) {
-      var c = CHANGELOGS[i];
+    /* 按 build 降序展示：新条目无论写在数组哪一段，都排在日志最上面 */
+    var ordered = CHANGELOGS.slice().sort(function (x, y) { return (y.b || 0) - (x.b || 0); });
+    for (var i = 0; i < ordered.length; i++) {
+      var c = ordered[i];
       if (c.b > shownBuild) continue;
       var tags = "";
       for (var j = 0; j < (c.tags || []).length; j++) {
@@ -1254,9 +2048,7 @@
       if (ov && !ov.hidden && (e.key === "Escape" || e.keyCode === 27)) { e.preventDefault(); }
     } catch (err) {}
   });
-  document.addEventListener("click", function (e) {
-    if (menu.classList.contains("open") && !menu.contains(e.target) && e.target !== $("btnSettings")) menu.classList.remove("open");
-  });
+
 
   /* ================= 操作记录 ================= */
   var K_REC = "zkcz_oprecords";
@@ -1316,6 +2108,63 @@
       if (cur.length) { saveJSON(K_REC_BAK, cur); saveJSON(K_REC_BAK2, cur); }
     } catch (e) {}
   }
+  /* ===== 学习记录与专项页对齐：专项进度兜底统计 + 差额补条 =====
+   * 各学科专项页每做一题就把累计答题写进自己的进度存储（zkcz_*_profile_v1 的 total），
+   * 而操作记录只在「结束并看总结」时才登记一次。做完几题就退出时，
+   * 左栏学习记录还是 0、做题记录.txt 也是空的，看起来像根本没记录。
+   * 这里直接读各学科进度里的累计答题数，与操作记录差额补齐（只补差额，不重复累加）。 */
+  var K_PROF = { math: "zkcz_math_profile_v1", physics: "zkcz_phy_profile_v1", chemistry: "zkcz_chm_profile_v1" };
+  var PROF_SUB = { math: "中考数学专项练习", physics: "中考物理专项练习", chemistry: "中考化学专项练习" };
+  function profTotal(key) {
+    try {
+      var o = loadJSON(key, null);
+      if (!o) return 0;
+      var n = parseInt(o.total, 10) || 0;
+      return n > 0 ? n : 0;
+    } catch (e) { return 0; }
+  }
+  /* 各学科专项页里的累计答题数（语文/英语有自己的记录上报，不走这份进度存储） */
+  function profileTotals() {
+    return { math: profTotal(K_PROF.math), physics: profTotal(K_PROF.physics), chemistry: profTotal(K_PROF.chemistry) };
+  }
+  function countOfSub(list, name) {
+    var t = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].sub || "") === name) t += parseInt(list[i].count, 10) || 0;
+    }
+    return t;
+  }
+  function sameDayTs(a, b) {
+    var x = new Date(a || 0), y = new Date(b || 0);
+    return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+  }
+  /* 差额补登记：专项页累计 N 题、操作记录里这一科只有 M 题，就补一条 N-M 的进展记录。
+     记录只追加、不改写旧条目：随便改写历史条目会在「做题记录.txt」的合并里产生两条计数，
+     合计题数就会大于实际做题数。 */
+  function syncProgressRecords() {
+    var pt = profileTotals();
+    var list = loadJSON(K_REC, []);
+    var changed = false;
+    var now = Date.now();
+    for (var k in PROF_SUB) {
+      if (!PROF_SUB.hasOwnProperty(k)) continue;
+      var name = PROF_SUB[k];
+      var done = pt[k] || 0;
+      if (!done) continue;
+      var have = countOfSub(list, name);
+      if (done <= have) continue;
+      list.push({ who: whoName(), sub: name, type: "专项练习", count: done - have, ts: now });
+      changed = true;
+    }
+    if (!changed) return false;
+    saveJSON(K_REC, list);
+    backupRecords();
+    renderRecords(true);
+    renderLearnStats();
+    syncRecordsToDisk();
+    return true;
+  }
+
   /* ===== 本地记录文件：把做题记录写进工程目录下的「做题记录.txt」 =====
    * 浏览器不能自己往硬盘固定路径写文件，所以由随包的 server.js 代写：
    * 双击「启动工作台.bat」后页面跑在 http://127.0.0.1:5178，这里把记录推给它。
@@ -1627,6 +2476,7 @@
 
   /* 打开时先做备份恢复（合并备份，只增不减），再渲染 */
   restoreRecords();
+  syncProgressRecords();
   restoreFromDiskFile();
   /* 同步链接自动恢复（新浏览器/设备打开同步链接时） */
   applySyncParam();
@@ -1642,6 +2492,14 @@
     var lastTs = -1;
     try { var _ls0 = loadJSON(K_REC, []); if (_ls0.length) lastTs = _ls0[_ls0.length - 1].ts; } catch (e) {}
     setInterval(function () {
+      /* 语文页每题扫描兜底：即使它自己的 DOM 观察没触发，父页面每秒踢一次，做完一题最多 1 秒内入账 */
+      try {
+        var _yf = document.getElementById("frameChinese");
+        var _yw = _yf && _yf.contentWindow;
+        if (_yw && typeof _yw.__zkYwJiScan === "function") _yw.__zkYwJiScan();
+      } catch (e1) {}
+      /* 每个轮询周期先按专项进度补齐操作记录，做题后左栏立刻有数（无变化时内部直接返回） */
+      try { syncProgressRecords(); } catch (e0) {}
       try {
         var _ls = loadJSON(K_REC, []);
         var cur = _ls.length ? _ls[_ls.length - 1].ts : -1;
@@ -1656,223 +2514,390 @@
   /* 预加载三个学科应用，点击板块时秒级响应 */
   preloadFrames();
 
-  /* ================= 5 秒科技感动图（Canvas） ================= */
-  var cv = $("techCanvas");
-  var ctx = cv.getContext("2d");
-  var W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var paused = false;
+  /* ================= 首页工具页渲染（练习 · 任务 · 报告 · 设置） ================= */
+  var HOME_SUBJECTS = [
+    { key: "math", name: "中考数学专项练习", short: "数学", desc: "实数、整式、方程、函数、几何、统计 8 个专项", keywords: "数学 函数 方程 几何 三角形 圆 统计 概率 实数 整式",
+      grad: "linear-gradient(135deg,#2563EB,#60A5FA)", dot: "#2563EB",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 L19.5 17.5 H4.5 Z"></path><circle cx="12" cy="14" r="2.4"></circle></svg>' },
+    { key: "chinese", name: "中考语文专项练习", short: "语文", desc: "基础积累、文言文、现代文阅读、写作等专项", keywords: "语文 文言文 阅读 诗歌 写作 词语 病句 名著",
+      grad: "linear-gradient(135deg,#D97706,#FBBF24)", dot: "#D97706",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5 C10 5 7.5 4.5 4.5 4.5 V18 C7.5 18 10 18.5 12 20 C14 18.5 16.5 18 19.5 18 V4.5 C16.5 4.5 14 5 12 6.5 Z"></path><path d="M12 6.5 V20"></path></svg>' },
+    { key: "english", name: "中考英语专项练习", short: "英语", desc: "语法、词汇、完形、阅读、写作等题型专项", keywords: "英语 语法 词汇 完形 阅读 写作 english",
+      grad: "linear-gradient(135deg,#059669,#34D399)", dot: "#059669",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="3"></rect><path d="M9 16.5 V19 L12.5 16.5 Z"></path><path d="M10 13.2 L12 8.4 L14 13.2 M10.7 11.5 H13.3"></path></svg>' },
+    { key: "physics", name: "中考物理专项练习", short: "物理", desc: "力学、电学、光热声等专项，配受力图与电路图", keywords: "物理 力学 电学 电路 光 热 声音 浮力 压强",
+      grad: "linear-gradient(135deg,#1F4580,#3E7CA8)", dot: "#1F4580",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"></circle><ellipse cx="12" cy="12" rx="9" ry="3.6"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"></ellipse></svg>' },
+    { key: "chemistry", name: "中考化学专项练习", short: "化学", desc: "物质构成、化学方程式、实验探究等专项", keywords: "化学 方程式 实验 物质 元素 溶液 酸碱盐",
+      grad: "linear-gradient(135deg,#6D28D9,#A78BFA)", dot: "#6D28D9",
+      icon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 3.3h5.2"></path><path d="M10.6 3.3v5.3L5.5 18.4a1.95 1.95 0 0 0 1.75 2.85h9.5a1.95 1.95 0 0 0 1.75-2.85L13.4 8.6V3.3"></path><path d="M8.2 15.6h7.6"></path></svg>' }
+  ];
+  var SUB_SHORT = { math: "数学", chinese: "语文", english: "英语", physics: "物理", chemistry: "化学" };
+  var SUB_ORDER = ["math", "chinese", "english", "physics", "chemistry"];
+  var K_FAV = "zkcfg_fav_subjects";
+  var K_GOAL = "zkcfg_daily_goal";
+  var homeTab = "subjects";
+  var homeQuery = "";
+  var homeSubFilter = "";
+  var homeFavOnly = false;
+  var homeSelected = "math";
+  var taskRecKey = "math";
 
-  function resize() {
-    var r = cv.parentElement.getBoundingClientRect();
-    W = Math.max(320, r.width);
-    H = Math.max(240, r.height);
-    cv.width = Math.round(W * DPR);
-    cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    buildGlyphs();
+  /* ===== 左栏「小贴士」轮播 ===== */
+  var TIPS = [
+    "先选专项、再选难度：难度只决定起点，不确定就从「基础」开始。",
+    "选中答案后点「提交」才会判对错，判定后才会出现「下一题」。",
+    "每条练习记录都会自动写进「做题记录.txt」，定期导出更稳妥。",
+    "桌面「自动刷题」快捷方式可随机选科目连续练，记录同样入账。",
+    "答完看「错因定位」，再按薄弱点进入针对性训练，提分更快。"
+  ];
+  var tipIdx = 0;
+  function renderTips() {
+    var txt = $("tipsText"), dots = $("tipsDots");
+    if (!txt || !dots) return;
+    txt.textContent = TIPS[tipIdx];
+    var h = "";
+    for (var i = 0; i < TIPS.length; i++) h += '<button class="tips-dot' + (i === tipIdx ? " on" : "") + '" data-i="' + i + '" type="button" aria-label="小贴士 ' + (i + 1) + '"></button>';
+    dots.innerHTML = h;
+    dots.querySelectorAll(".tips-dot").forEach(function (d) {
+      d.addEventListener("click", function () { tipIdx = parseInt(d.getAttribute("data-i"), 10) || 0; renderTips(); });
+    });
   }
-  window.addEventListener("resize", resize);
-  function pauseCanvas(on) { paused = on; }
+  function nextTip() { tipIdx = (tipIdx + 1) % TIPS.length; renderTips(); }
+  if ($("tipsNext")) $("tipsNext").addEventListener("click", nextTip);
 
-  var MATHS = ["∫", "∑", "√", "π", "∞", "≠", "≤", "≥", "±", "∮", "Δ", "θ", "x²", "y³", "½", "×", "÷", "∴"];
-  var POEMS = ["长风破浪会有时", "会当凌绝顶", "学而时习之", "书山有路勤为径", "春风得意马蹄疾", "腹有诗书气自华", "温故而知新", "不积跬步无以至千里"];
-  var EN = ["A B C", "Grammar", "Vocabulary", "Reading", "to be", "have done", "English"];
-  var glyphs = [], parts = [];
+  /* ===== 五科累计（与左栏统计口径一致：取记录合计与专项页进度较大值） ===== */
+  function homeStats() {
+    var list = loadJSON(K_REC, []);
+    var stat = { math: 0, chinese: 0, english: 0, physics: 0, chemistry: 0 };
+    list.forEach(function (r) {
+      var n = parseInt(r.count, 10) || 0, sub = String(r.sub || "");
+      if (sub.indexOf("数学") >= 0) stat.math += n;
+      else if (sub.indexOf("语文") >= 0) stat.chinese += n;
+      else if (sub.indexOf("物理") >= 0) stat.physics += n;
+      else if (sub.indexOf("化学") >= 0) stat.chemistry += n;
+      else stat.english += n;
+    });
+    var pt = (typeof profileTotals === "function") ? (profileTotals() || {}) : {};
+    stat.math = Math.max(stat.math, pt.math || 0);
+    stat.physics = Math.max(stat.physics, pt.physics || 0);
+    stat.chemistry = Math.max(stat.chemistry, pt.chemistry || 0);
+    return stat;
+  }
+  function fmtNum(n) { n = parseInt(n, 10) || 0; return n >= 10000 ? n.toLocaleString("en-US") : String(n); }
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
-  function buildGlyphs() {
-    glyphs = [];
-    var i;
-    for (i = 0; i < 26; i++) {
-      glyphs.push(makeGlyph(MATHS[Math.floor(Math.random() * MATHS.length)], "#1D4ED8", rand(15, 32)));
-    }
-    for (i = 0; i < 7; i++) {
-      glyphs.push(makeGlyph(POEMS[Math.floor(Math.random() * POEMS.length)], "#B45309", rand(13, 18)));
-    }
-    for (i = 0; i < 10; i++) {
-      glyphs.push(makeGlyph(EN[Math.floor(Math.random() * EN.length)], "#7C3AED", rand(12, 18)));
-    }
+  /* ===== 收藏科目 ===== */
+  function loadFav() {
+    var arr = loadJSON(K_FAV, []);
+    return Array.isArray(arr) ? arr : [];
   }
-  function makeGlyph(text, color, size) {
-    return {
-      text: text, color: color, size: size,
-      x: rand(20, W - 20), y: rand(20, H - 20),
-      vx: rand(-0.25, 0.25), vy: rand(-0.5, -0.18),
-      phase: rand(0, 5), pulse: rand(0.6, 1)
-    };
+  function isFav(k) { return loadFav().indexOf(k) >= 0; }
+  function toggleFav(k) {
+    var arr = loadFav(), i = arr.indexOf(k);
+    if (i >= 0) arr.splice(i, 1); else arr.push(k);
+    saveJSON(K_FAV, arr);
   }
-  function buildParts() {
-    parts = [];
-    for (var i = 0; i < 34; i++) {
-      parts.push({
-        x: rand(0, W), y: rand(0, H),
-        vx: rand(-0.25, 0.25), vy: rand(-0.35, 0.15),
-        r: rand(0.8, 2.1),
-        c: Math.random() < 0.6 ? "#2563EB" : "#7C3AED"
+
+  /* ===== 练习页：五科专项 / 最近练习 ===== */
+  function syncTabs() {
+    document.querySelectorAll(".tab[data-tab]").forEach(function (t) {
+      t.classList.toggle("active", t.getAttribute("data-tab") === homeTab);
+    });
+  }
+  function showEmpty(title, sub) {
+    var empty = $("homeEmpty");
+    if (!empty) return;
+    $("homeEmptyTitle").textContent = title;
+    $("homeEmptySub").textContent = sub;
+    empty.hidden = false;
+  }
+  function renderHome() {
+    var list = $("homeSubjectList"), recent = $("homeRecentList"), empty = $("homeEmpty");
+    if (!list || !recent || !empty) return;
+    var stat = homeStats();
+    empty.hidden = true;
+    var startTxt = $("btnHomeStartText");
+    if (startTxt) startTxt.textContent = "开始练习" + (homeSelected ? " · " + SUB_SHORT[homeSelected] : "");
+
+    if (homeTab === "recent") {
+      list.hidden = true;
+      list.innerHTML = "";
+      renderRecent(stat);
+      return;
+    }
+    recent.hidden = true;
+    recent.innerHTML = "";
+
+    var q = String(homeQuery || "").trim().toLowerCase();
+    var items = HOME_SUBJECTS.filter(function (s) {
+      if (homeSubFilter && s.key !== homeSubFilter) return false;
+      if (homeFavOnly && !isFav(s.key)) return false;
+      if (q && (s.name + " " + s.short + " " + s.keywords + " " + s.desc).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      list.innerHTML = "";
+      list.hidden = true;
+      $("homeListTitle").textContent = homeFavOnly && !q && !homeSubFilter ? "收藏" : "搜索结果";
+      if (homeFavOnly && !q && !homeSubFilter) showEmpty("还没有收藏的科目", "点科目右侧的星标即可收藏，收藏后在这里快速找到");
+      else showEmpty("没有找到匹配的科目", "换个关键词，或点「上级」回到全部科目");
+      return;
+    }
+
+    var html = "";
+    items.forEach(function (s) {
+      var n = stat[s.key] || 0;
+      var fav = isFav(s.key);
+      html += '<div class="s-row' + (homeSelected === s.key ? " selected" : "") + '" data-sub="' + s.key + '" role="button" tabindex="0">' +
+        '<span class="s-ico" style="background:' + s.grad + '">' + s.icon + '</span>' +
+        '<span class="s-main"><span class="s-name">' + esc(s.name) + '</span><span class="s-sub">' + esc(s.desc) + '</span></span>' +
+        '<span class="s-right">' + (n > 0 ? fmtNum(n) + " 道" : "未开始") +
+        '<button class="s-fav' + (fav ? " on" : "") + '" data-fav="' + s.key + '" type="button" title="' + (fav ? "取消收藏" : "收藏") + '" aria-label="收藏">' +
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="' + (fav ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.6 9.7l5.8-.8z"></path></svg>' +
+        '</button>' +
+        '<span class="s-chevron"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>' +
+        '</span></div>';
+    });
+    list.innerHTML = html;
+    list.hidden = false;
+
+    var title = "全部科目";
+    if (q) title = "搜索「" + String(homeQuery).trim() + "」";
+    else if (homeSubFilter) title = SUB_SHORT[homeSubFilter] + " 专项";
+    else if (homeFavOnly) title = "收藏";
+    $("homeListTitle").textContent = title;
+
+    list.querySelectorAll(".s-row").forEach(function (row) {
+      row.addEventListener("click", function () { openSubject(row.getAttribute("data-sub")); });
+      row.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSubject(row.getAttribute("data-sub")); } });
+    });
+    list.querySelectorAll(".s-fav").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFav(b.getAttribute("data-fav"));
+        renderHome();
       });
-    }
+    });
   }
-  resize();
-  buildParts();
+  function renderRecent(stat) {
+    var list = loadJSON(K_REC, []);
+    var box = $("homeRecentList");
+    if (!box) return;
+    $("homeListTitle").textContent = "最近练习";
+    if (!list.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      showEmpty("还没有练习记录", "在任意科目完成一组练习后，记录会自动出现在这里");
+      return;
+    }
+    var html = "";
+    var arr = list.slice(-12).reverse();
+    arr.forEach(function (r) {
+      var sub = String(r.sub || "");
+      var dot = "#6B7280";
+      if (sub.indexOf("数学") >= 0) dot = "#2563EB";
+      else if (sub.indexOf("语文") >= 0) dot = "#D97706";
+      else if (sub.indexOf("英语") >= 0) dot = "#059669";
+      else if (sub.indexOf("物理") >= 0) dot = "#1F4580";
+      else if (sub.indexOf("化学") >= 0) dot = "#6D28D9";
+      html += '<div class="r-row"><span class="r-dot" style="background:' + dot + '"></span>' +
+        '<span class="r-main"><span class="r-title"><b>' + esc(sub || "练习") + '</b> · ' + esc(r.type || "练习") + '</span>' +
+        '<span class="r-sub">' + esc(r.who || "我") + ' · ' + fmtTime(r.ts || Date.now()) + '</span></span>' +
+        '<span class="r-count">' + fmtNum(r.count) + ' 道</span></div>';
+    });
+    box.innerHTML = html;
+    box.hidden = false;
+    hideHomeEmpty();
+  }
+  function hideHomeEmpty() { var e = $("homeEmpty"); if (e) e.hidden = true; }
 
-  function drawGlyph(g, t, time) {
-    var a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(2 * Math.PI * ((time / 5000) * 1 + (g.phase / 5))));
-    ctx.save();
-    ctx.globalAlpha = Math.max(0.08, a);
-    ctx.font = "700 " + g.size + "px 'Microsoft YaHei','Segoe UI',sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.shadowColor = "rgba(255,255,255,0)";
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = g.color;
-    ctx.fillText(g.text, g.x, g.y);
-    ctx.restore();
+  function applyHomeSearch() {
+    var si = $("homeSearch"), ss = $("homeSubjectSel");
+    homeQuery = si ? (si.value || "") : "";
+    homeSubFilter = ss ? (ss.value || "") : "";
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+  }
+  function resetHomeFilters() {
+    var si = $("homeSearch"), ss = $("homeSubjectSel");
+    if (si) si.value = "";
+    if (ss) ss.value = "";
+    homeQuery = ""; homeSubFilter = ""; homeFavOnly = false;
+    syncFavBtn();
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+  }
+  function syncFavBtn() {
+    var b = $("tbFav"), t = $("tbFavText");
+    if (b) b.classList.toggle("on", homeFavOnly);
+    if (t) t.textContent = homeFavOnly ? "已筛选收藏" : "收藏";
+  }
+  if ($("btnHomeSearch")) $("btnHomeSearch").addEventListener("click", applyHomeSearch);
+  if ($("homeSearch")) $("homeSearch").addEventListener("keydown", function (e) { if (e.key === "Enter") applyHomeSearch(); });
+  if ($("homeSubjectSel")) $("homeSubjectSel").addEventListener("change", applyHomeSearch);
+  if ($("homeReset")) $("homeReset").addEventListener("click", resetHomeFilters);
+  document.querySelectorAll(".tab[data-tab]").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      homeTab = tab.getAttribute("data-tab");
+      syncTabs();
+      renderHome();
+    });
+  });
+  if ($("tbSearch")) $("tbSearch").addEventListener("click", function () {
+    homeTab = "subjects";
+    syncTabs();
+    renderHome();
+    if ($("homeSearch")) { $("homeSearch").focus(); $("homeSearch").select(); }
+  });
+  if ($("tbFav")) $("tbFav").addEventListener("click", function () {
+    homeFavOnly = !homeFavOnly;
+    syncFavBtn();
+    if (homeTab !== "subjects") { homeTab = "subjects"; syncTabs(); }
+    renderHome();
+  });
+  if ($("tbUp")) $("tbUp").addEventListener("click", resetHomeFilters);
+  if ($("tbRefresh")) $("tbRefresh").addEventListener("click", function () {
+    renderRecords(true);
+    renderLearnStats();
+    renderHome();
+    renderTask();
+    renderReportDist();
+    toastMsg("已刷新");
+  });
+  if ($("tbHistory")) $("tbHistory").addEventListener("click", function () {
+    homeTab = "recent";
+    syncTabs();
+    renderHome();
+  });
+  if ($("btnHomeStart")) $("btnHomeStart").addEventListener("click", function () { openSubject(homeSelected || "math"); });
+  if ($("btnHomeReport")) $("btnHomeReport").addEventListener("click", function () { showView("view-report"); });
+
+  /* ===== 任务页：每日目标 / 打卡统计 / 推荐下一步 ===== */
+  function getGoal() {
+    var g = parseInt(loadJSON(K_GOAL, 30), 10) || 30;
+    return Math.max(5, Math.min(500, g));
+  }
+  function setGoal(v) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) v = 30;
+    v = Math.max(5, Math.min(500, v));
+    saveJSON(K_GOAL, v);
+    return v;
+  }
+  function dayKeyOf(ts) {
+    var d = new Date(ts || 0);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function taskData() {
+    var list = loadJSON(K_REC, []);
+    var byDay = {};
+    var total = 0;
+    list.forEach(function (r) {
+      var n = parseInt(r.count, 10) || 0;
+      var k = dayKeyOf(r.ts);
+      byDay[k] = (byDay[k] || 0) + n;
+      total += n;
+    });
+    var now = new Date();
+    var todayN = byDay[dayKeyOf(now.getTime())] || 0;
+    var dow = (now.getDay() + 6) % 7; /* 周一为一周第一天 */
+    var weekN = 0;
+    for (var i = 0; i <= dow; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      weekN += byDay[dayKeyOf(d.getTime())] || 0;
+    }
+    var streak = 0;
+    var goalNow = getGoal();
+    var cur = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if ((byDay[dayKeyOf(cur.getTime())] || 0) < goalNow) cur = new Date(cur.getTime() - 86400000);
+    while ((byDay[dayKeyOf(cur.getTime())] || 0) >= goalNow) { streak++; cur = new Date(cur.getTime() - 86400000); }
+    return { today: todayN, week: weekN, total: total, streak: streak };
+  }
+  function renderTask() {
+    if (!$("taskDone")) return;
+    var t = taskData();
+    var g = getGoal();
+    var pct = Math.min(100, Math.round(t.today / g * 100));
+    $("taskDate").textContent = today();
+    $("taskDone").textContent = t.today;
+    $("taskGoal").textContent = g;
+    $("taskBar").style.width = pct + "%";
+    var tip;
+    if (t.today <= 0) tip = "今天还没有练习，先从任意一科的基础题开始吧。";
+    else if (t.today < g) tip = "今天已完成 " + t.today + " 题，还差 " + (g - t.today) + " 题达成目标，继续保持。";
+    else tip = "今日目标已达成（" + t.today + " / " + g + " 题），可以继续加练，也可以休息一下。";
+    $("taskTip").textContent = tip;
+    $("taskStreak").textContent = t.streak;
+    $("taskWeek").textContent = t.week;
+    $("taskTotal").textContent = t.total;
+    var stat = homeStats();
+    var minK = SUB_ORDER[0];
+    SUB_ORDER.forEach(function (k) { if ((stat[k] || 0) < (stat[minK] || 0)) minK = k; });
+    taskRecKey = minK;
+    var meta = SUB_META[minK];
+    var n = stat[minK] || 0;
+    var totalAll = 0;
+    SUB_ORDER.forEach(function (k) { totalAll += stat[k] || 0; });
+    $("taskRecText").textContent = totalAll > 0
+      ? "目前练得最少的是「" + meta.name + "」（" + fmtNum(n) + " 道），建议先练一组基础题，把五科进度拉平。"
+      : "五科都还没开始，推荐先从「" + meta.name + "」的基础题起步。";
+    $("taskRecGo").textContent = "去练「" + meta.name + "」";
+  }
+  if ($("taskGo")) $("taskGo").addEventListener("click", function () { openSubject(homeSelected || "math"); });
+  if ($("taskSetGoal")) $("taskSetGoal").addEventListener("click", function () { showView("view-settings"); if ($("goalInput")) $("goalInput").focus(); });
+  if ($("taskRecGo")) $("taskRecGo").addEventListener("click", function () { openSubject(taskRecKey || "math"); });
+
+  /* ===== 报告页：各科题量分布 ===== */
+  function renderReport() {
+    renderLearnStats();
+    renderReportDist();
+  }
+  function renderReportDist() {
+    var box = $("repDist");
+    if (!box) return;
+    var stat = homeStats();
+    var total = 0;
+    SUB_ORDER.forEach(function (k) { total += stat[k] || 0; });
+    var h = "";
+    SUB_ORDER.forEach(function (k) {
+      var meta = HOME_SUBJECTS.filter(function (s) { return s.key === k; })[0];
+      var n = stat[k] || 0;
+      var pct = total > 0 ? Math.round(n / total * 100) : 0;
+      h += '<div class="dist-row"><span>' + SUB_SHORT[k] + '</span>' +
+        '<div class="dist-track"><div class="dist-fill" style="width:' + pct + '%;background:' + meta.dot + '"></div></div>' +
+        '<span class="dist-val">' + fmtNum(n) + ' 道</span></div>';
+    });
+    box.innerHTML = h;
   }
 
-  function draw(time) {
-    if (paused) { requestAnimationFrame(draw); return; }
-    var t = (time % 5000) / 5000; /* 5 秒一个周期 */
-
-    /* 背景 */
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#FFFFFF");
-    g.addColorStop(0.55, "#F1F5FE");
-    g.addColorStop(1, "#E5EBFA");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
-
-    /* 网格 */
-    ctx.strokeStyle = "rgba(99,112,180,.10)";
-    ctx.lineWidth = 1;
-    var step = 44;
-    ctx.beginPath();
-    for (var x = 0; x <= W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-    for (var y = 0; y <= H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-    ctx.stroke();
-
-    /* 信号扫光：每个 5 秒周期扫一遍 */
-    var sweepY = (t * (H + 240)) - 120;
-    var sg = ctx.createLinearGradient(0, sweepY - 60, 0, sweepY + 60);
-    sg.addColorStop(0, "rgba(37,99,235,0)");
-    sg.addColorStop(0.5, "rgba(37,99,235,.10)");
-    sg.addColorStop(1, "rgba(37,99,235,0)");
-    ctx.fillStyle = sg;
-    ctx.fillRect(0, sweepY - 60, W, 120);
-
-    /* 粒子连线 */
-    ctx.lineWidth = 1;
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
-      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
-      ctx.fillStyle = p.c;
-      ctx.globalAlpha = 0.5;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-    ctx.beginPath();
-    for (i = 0; i < parts.length; i++) {
-      for (var j = i + 1; j < parts.length; j++) {
-        var dx = parts[i].x - parts[j].x, dy = parts[i].y - parts[j].y;
-        var dist = dx * dx + dy * dy;
-        if (dist < 130 * 130) {
-          var al = 0.16 * (1 - Math.sqrt(dist) / 130);
-          ctx.strokeStyle = "rgba(79,106,220," + al.toFixed(3) + ")";
-          ctx.moveTo(parts[i].x, parts[i].y);
-          ctx.lineTo(parts[j].x, parts[j].y);
-        }
-      }
-    }
-    ctx.stroke();
-
-    /* 漂浮符号 */
-    for (i = 0; i < glyphs.length; i++) {
-      var gl = glyphs[i];
-      gl.x += gl.vx; gl.y += gl.vy;
-      if (gl.y < -40) { gl.y = H + 40; gl.x = rand(20, W - 20); }
-      if (gl.x < -60) gl.x = W + 40;
-      if (gl.x > W + 60) gl.x = -40;
-      drawGlyph(gl, t, time);
-    }
-
-    /* 中央核心：旋转环 + 5 秒进度环 + Deng-Yx Workstation */
-    var cx = W / 2, cy = H * 0.46;
-    var R = Math.max(86, Math.min(W, H) * 0.19);
-
-    ctx.save();
-    ctx.translate(cx, cy);
-
-    /* 外虚线环 */
-    ctx.save();
-    ctx.rotate(time / 6000);
-    ctx.setLineDash([6, 10]);
-    ctx.strokeStyle = "rgba(139,170,255,.35)";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, R + 26, 0, 6.2832);
-    ctx.stroke();
-    ctx.restore();
-
-    /* 5 秒进度环：每 5 秒画满一圈 */
-    ctx.strokeStyle = "#2563EB";
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.shadowColor = "#2563EB";
-    ctx.shadowBlur = 12;
-    ctx.beginPath();
-    ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + 6.2832 * t);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-
-    /* 轨道上的符号 */
-    var orbit = ["π", "文", "A", "∫"];
-    for (i = 0; i < orbit.length; i++) {
-      var ang = t * 6.2832 + (i * 6.2832) / orbit.length;
-      var ox = Math.cos(ang) * (R + 14), oy = Math.sin(ang) * (R + 14);
-      ctx.font = "700 17px 'Microsoft YaHei','Segoe UI',monospace";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = i === 1 ? "#B45309" : (i === 2 ? "#7C3AED" : "#1D4ED8");
-      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
-      ctx.fillText(orbit[i], ox, oy);
-      ctx.shadowBlur = 0;
-    }
-
-    /* 中心文字 */
-    var pulse = 0.5 + 0.5 * Math.sin(t * 6.2832 - Math.PI / 2);
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "800 34px 'Microsoft YaHei','Segoe UI',sans-serif";
-    ctx.fillStyle = "#1E3A8A";
-    ctx.shadowColor = "#93C5FD"; ctx.shadowBlur = 16 + 12 * pulse;
-    var heroTxt = "Deng-Yx Workstation";
-    var heroMaxW = R * 1.72;
-    var heroW = ctx.measureText(heroTxt).width;
-    if (heroW > heroMaxW) {
-      ctx.font = "800 " + Math.max(13, 34 * heroMaxW / heroW).toFixed(1) + "px 'Microsoft YaHei','Segoe UI',sans-serif";
-    }
-    ctx.fillText(heroTxt, 0, -8);
-    ctx.shadowBlur = 0;
-    ctx.font = "600 12px 'Microsoft YaHei','Segoe UI',sans-serif";
-    ctx.fillStyle = "rgba(71,85,105,.70)";
-    var subTxt = "数学 · 语文 · 英语 · 物理 · 化学";
-    var subMaxW = R * 1.62, subW = ctx.measureText(subTxt).width;
-    if (subW > subMaxW) {
-      ctx.font = "600 " + Math.max(9, 12 * subMaxW / subW).toFixed(1) + "px 'Microsoft YaHei','Segoe UI',sans-serif";
-    }
-    ctx.fillText(subTxt, 0, 20);
-    ctx.restore();
-
-    /* 角落小型状态：5 秒周期刻度 */
-    ctx.fillStyle = "rgba(100,116,139,.55)";
-    ctx.font = "11px Consolas,'Microsoft YaHei',monospace";
-    ctx.textAlign = "left"; ctx.textBaseline = "top";
-    ctx.fillText("5s LOOP · " + String(Math.round((1 - t) * 100)).padStart(3, "0"), 16, 14);
-
-    requestAnimationFrame(draw);
+  /* ===== 设置页：每日目标步进器 ===== */
+  function renderSettings() {
+    var gi = $("goalInput");
+    if (gi) gi.value = getGoal();
   }
-  requestAnimationFrame(draw);
+  function commitGoal(v) { setGoal(v); renderSettings(); renderTask(); }
+  if ($("goalMinus")) $("goalMinus").addEventListener("click", function () { commitGoal(getGoal() - 5); });
+  if ($("goalPlus")) $("goalPlus").addEventListener("click", function () { commitGoal(getGoal() + 5); });
+  if ($("goalInput")) $("goalInput").addEventListener("change", function () { commitGoal(this.value); });
+
+  /* 记录或统计变化时，同步刷新当前外壳里的动态数据（任务进度 / 报告分布 / 练习列表） */
+  function refreshShellData() {
+    try { renderTask(); } catch (e) {}
+    try { renderReportDist(); } catch (e) {}
+    try { if ($("view-home") && $("view-home").classList.contains("active")) renderHome(); } catch (e2) {}
+  }
+
+  renderTips();
+  syncTabs();
+  syncFavBtn();
+  renderHome();
+  renderTask();
+  renderReportDist();
+  setInterval(function () { if (!document.hidden) nextTip(); }, 8000);
 })();
 </script>
 </body>

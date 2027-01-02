@@ -22,7 +22,7 @@
     return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 11) + '" fill="' + (o.fill || C.ink) +
       '" font-weight="' + (o.weight || 600) + '" text-anchor="' + (o.anchor || "middle") +
       '"' + (o.halo ? ' stroke="#fff" stroke-width="3.4" paint-order="stroke"' : "") +
-      ' font-family="system-ui,-apple-system,Segoe UI,Microsoft YaHei,sans-serif">' + s + "</text>";
+      ' font-family="SimSun,宋体,NSimSun,serif">' + s + "</text>";
   }
   function ln(x1, y1, x2, y2, o) {
     o = o || {};

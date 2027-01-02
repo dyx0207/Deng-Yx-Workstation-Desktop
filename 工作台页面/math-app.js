@@ -401,7 +401,7 @@
       if (!done) { alert("还没有答任何题，先选一个答案吧。"); return; }
       submitQuiz();
     };
-    $("btnQuit").onclick = function () { if (confirm("退出本次练习？已批改的题目已经记进答题记录，不会丢。")) renderHome(); };
+    $("btnQuit").onclick = function () { zkConfirm("退出本次练习？已批改的题目已经记进答题记录，不会丢。").then(function (ok) { if (ok) renderHome(); }); };
     show("quiz");
   }
 
@@ -710,23 +710,26 @@
     if ($("btnCheckStage")) $("btnCheckStage").onclick = function () {
       var miss = 0;
       for (var m = 0; m < st.items.length; m++) { if (T.answers[st.items[m].id] == null) miss += 1; }
-      if (miss > 0 && !confirm("还有 " + miss + " 道题没选，仍然提交？")) return;
-      T.right = 0;
-      for (var n = 0; n < st.items.length; n++) {
-        var it = st.items[n];
-        var ok = T.answers[it.id] === it.ans;
-        if (ok) T.right += 1;
-        else {
-          var ck = (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].k : "kp";
-          recordMistake(it, ck, (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].t : "训练阶段仍未掌握该考点。");
+      var doCheckStage = function () {
+        T.right = 0;
+        for (var n = 0; n < st.items.length; n++) {
+          var it = st.items[n];
+          var ok = T.answers[it.id] === it.ans;
+          if (ok) T.right += 1;
+          else {
+            var ck = (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].k : "kp";
+            recordMistake(it, ck, (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].t : "训练阶段仍未掌握该考点。");
+          }
+          recordAnswer(it, ok, (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].k : "kp");
         }
-        recordAnswer(it, ok, (T.answers[it.id] != null && it.mis && it.mis[T.answers[it.id]]) ? it.mis[T.answers[it.id]].k : "kp");
-      }
-      T.passed = T.right / st.items.length >= 0.6;
-      T.checked = true;
-      T.log.push({ name: st.name, right: T.right, total: st.items.length, passed: T.passed });
-      saveProfile();
-      renderTrain();
+        T.passed = T.right / st.items.length >= 0.6;
+        T.checked = true;
+        T.log.push({ name: st.name, right: T.right, total: st.items.length, passed: T.passed });
+        saveProfile();
+        renderTrain();
+      };
+      if (miss > 0) zkConfirm("还有 " + miss + " 道题没选，仍然提交？").then(function (ok) { if (ok) doCheckStage(); });
+      else doCheckStage();
     };
     if ($("btnRetry")) $("btnRetry").onclick = function () {
       T.checked = false; T.retried = true; T.right = 0; T.answers = {};
@@ -737,7 +740,7 @@
       renderTrain();
     };
     if ($("btnFinishTrain")) $("btnFinishTrain").onclick = function () { finishTrain(); };
-    if ($("btnTrainQuit")) $("btnTrainQuit").onclick = function () { if (confirm("结束本次训练？已完成的阶段会记录。")) finishTrain(true); };
+    if ($("btnTrainQuit")) $("btnTrainQuit").onclick = function () { zkConfirm("结束本次训练？已完成的阶段会记录。").then(function (ok) { if (ok) finishTrain(true); }); };
     show("train");
   }
 

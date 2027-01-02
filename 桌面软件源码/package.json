@@ -1,7 +1,7 @@
 {
   "name": "deng-yx-workstation",
   "productName": "Deng-Yx Workstation",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Deng-Yx Workstation · 中考冲刺工作台桌面版",
   "main": "main.js",
   "private": true,
@@ -29,6 +29,9 @@
     "files": [
       "main.js",
       "server.js",
+      "app-preload.js",
+      "dialog.html",
+      "dialog-preload.js",
       "package.json",
       "web/**/*",
       "!**/做题记录*",

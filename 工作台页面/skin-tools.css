@@ -1,0 +1,410 @@
+/* ============================================================
+   skin-tools.css · 五科练习页「工具页」皮肤
+   把 math / physics / chemistry / index1 四个练习页统一到外壳
+   （浅灰蓝底 #EEF1F6 + 白卡 + 深墨黑主按钮 + 系统无衬线字体）。
+   只覆盖视觉，不改布局结构与答题流程；styles.css 保持原样。
+   ============================================================ */
+
+:root {
+  --paper: #EEF1F6;
+  --paper-deep: #E7EBF2;
+  --surface: #FFFFFF;
+  --ink: #1F2329;
+  --ink-soft: #6B7280;
+  --ink-faint: #8A9099;
+  --line: #E7E9EE;
+  --blue: #1F2329;
+  --blue-deep: #2E3540;
+  --blue-tint: #F3F4F6;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  --shadow-lg: 0 6px 18px rgba(16, 24, 40, .08);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --font: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+}
+
+html, body, body *, button, input, textarea, select {
+  font-family: var(--font) !important;
+}
+
+body { background: #EEF1F6; color: #1F2329; }
+#app { max-width: 1080px; }
+
+/* ===== 顶栏 ===== */
+.topbar {
+  background: rgba(238, 241, 246, .95);
+  border-bottom: 1px solid #E7E9EE;
+}
+.topbar-inner { max-width: 1080px; }
+.brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.brand p { font-size: 12px; color: #8A9099; letter-spacing: 0; }
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border: 1px solid #E3E6EB;
+  border-radius: 9px;
+  color: #4B5563;
+  box-shadow: none;
+}
+.icon-btn:hover { border-color: #C9CED6; color: #1F2329; box-shadow: none; }
+
+.settings-menu {
+  border-radius: 12px;
+  border-color: #EEF0F3;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, .10);
+  padding: 6px;
+}
+.menu-item { border-radius: 8px; font-size: 13.5px; color: #1F2329; }
+.menu-item:hover { background: #F3F4F6; color: #1F2329; }
+
+/* ===== 卡片统一：轻边 + 轻阴影 + 圆角 14 ===== */
+.hero, .stat-card, .subject-card, .diff-card, .quiz-card,
+.start-bar, .result-top, .phy-finish, .panel, .card, .report-card, .train-card {
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .04) !important;
+  border-color: #EEF0F3 !important;
+  background: #FFFFFF !important;
+}
+
+/* 首页 Hero：去掉径向渐变与蓝色光晕，改纯白卡 */
+.hero {
+  background: #FFFFFF !important;
+  border: 1px solid #EEF0F3 !important;
+  padding: 30px 34px !important;
+  margin-bottom: 22px !important;
+}
+.hero-text h2 {
+  font-size: 26px; font-weight: 800; letter-spacing: .3px; color: #1F2329; line-height: 1.3;
+}
+.hero-desc { font-size: 13.5px; color: #6B7280; }
+.hero-img img { border-radius: 12px; border: 1px solid #EEF0F3; box-shadow: none; }
+
+.eyebrow {
+  background: #F3F4F6;
+  color: #4B5563;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  padding: 3px 10px;
+}
+
+/* ===== 统计条 ===== */
+.stat-num { font-size: 24px; font-weight: 800; color: #1F2329; }
+.stat-num small { color: #8A9099; }
+.stat-label { font-size: 12px; color: #8A9099; }
+.stat-card:hover { transform: none !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important; }
+
+/* ===== 分区标题 ===== */
+.section-head h3 { font-size: 17px; font-weight: 700; }
+.section-head p { font-size: 12.5px; color: #8A9099; }
+
+/* ===== 专项卡 ===== */
+.subject-card {
+  border: 1px solid #EEF0F3 !important;
+  border-radius: 12px !important;
+  padding: 16px !important;
+  background: #FFFFFF !important;
+}
+.subject-card:hover {
+  transform: none !important;
+  border-color: #E1E5EB !important;
+  background: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+.subject-card.selected {
+  border-color: #1F2329 !important;
+  background: #F9FAFB !important;
+}
+.subject-card h4 { font-size: 14.5px; font-weight: 700; }
+.subject-card p { font-size: 12px; color: #8A9099; }
+.subject-card .subject-count { font-size: 11.5px; color: #9AA0A6; font-weight: 500; }
+
+/* 专项图标：实心学科渐变 + 白图标，去浮动/扫光/彩色投影 */
+.subject-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px !important;
+  animation: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+  background-color: transparent !important;
+  background-image: var(--subj-grad, linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)) !important;
+  color: #FFFFFF !important;
+}
+.subject-icon::before, .subject-icon::after { display: none !important; }
+.subject-card:hover .subject-icon,
+.subject-card.selected .subject-icon { transform: none !important; box-shadow: none !important; }
+.subject-icon > .ic-txt svg { width: 19px; height: 19px; }
+
+/* ===== 难度卡 ===== */
+.diff-card {
+  border: 1px solid #EEF0F3 !important;
+  border-radius: 12px !important;
+}
+.diff-card:hover {
+  transform: none !important;
+  border-color: #E1E5EB !important;
+  background: #F8FAFC !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .06) !important;
+}
+.diff-card.selected {
+  border-color: #1F2329 !important;
+  background: #F9FAFB !important;
+}
+.diff-card.selected .diff-tag::after { display: none !important; }
+.diff-card h4 { font-size: 14.5px; font-weight: 700; }
+.diff-card p { font-size: 12px; color: #8A9099; }
+.diff-dots i { height: 4px; border-radius: 2px; background: #EDF0F4; }
+.diff-dots i.on { animation: none !important; }
+
+/* ===== 按钮 ===== */
+.btn {
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 10px 18px;
+  transition: background .15s ease, border-color .15s ease, transform .1s ease;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn-primary { background: #1F2329; color: #FFFFFF; border: 1px solid #1F2329; }
+.btn-primary:hover:not(:disabled) { background: #2E3540; border-color: #2E3540; box-shadow: none; }
+.btn-ghost { background: #FFFFFF; color: #1F2329; border: 1px solid #E3E6EB; }
+.btn-ghost:hover { background: #F7F8FA; border-color: #C9CED6; }
+.btn-lg { padding: 12px 26px; font-size: 14px; }
+.btn-sm { padding: 7px 14px; font-size: 12.5px; border-radius: 9px; }
+
+/* ===== 开始栏 ===== */
+.start-bar { padding: 14px 18px !important; }
+.start-summary { font-size: 13px; font-weight: 500; color: #6B7280; }
+.start-summary .dot { color: #C4C9D1; }
+
+/* ===== 答题页 ===== */
+.quiz-progressbar { height: 6px; background: #EDF0F4; border-radius: 4px; }
+.quiz-progressbar-fill { background: #1F2329; border-radius: 4px; }
+.quiz-index { color: #6B7280; font-size: 12px; letter-spacing: 0; }
+.quiz-progress-text { color: #6B7280; font-size: 13px; }
+.quiz-timer { border-radius: 9px; border-color: #E3E6EB; color: #8A9099; font-size: 13px; }
+.passage-box {
+  background: #F7F8FA;
+  border: 1px solid #EEF0F3;
+  border-left: 3px solid #1F2329;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+.q-text { font-size: 15px; font-weight: 700; }
+
+.option {
+  border: 1px solid #E7E9EE;
+  border-radius: 9px;
+  font-size: 14px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+}
+.option:hover:not(:disabled) { border-color: #C9CED6; background: #F8FAFC; }
+.option.selected { border-color: #1F2329; background: #F3F4F6; }
+.option.selected .opt-letter { background: #1F2329; border-color: #1F2329; color: #FFFFFF; }
+.option .opt-letter { width: 24px; height: 24px; font-size: 12.5px; border-width: 1px; }
+
+.grade-bar { border-radius: 9px; font-size: 14px; animation: none; }
+.pager-btn { border-radius: 9px; font-size: 13px; font-weight: 600; color: #4B5563; }
+.pager-btn:hover:not(:disabled) { border-color: #C9CED6; color: #1F2329; background: #F7F8FA; }
+.pager-btn.primary { background: #1F2329; color: #FFFFFF; border-color: #1F2329; }
+.pager-btn.primary:hover:not(:disabled) { background: #2E3540; color: #FFFFFF; }
+
+/* ===== 页头标记 / 装饰动效：全部关掉 ===== */
+.phy-mark, .en-mark {
+  animation: none !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+.phy-mark::after, .en-mark::before, .en-mark::after,
+.phy-hero::after { display: none !important; }
+.phy-mark > svg, .logo-mark > svg { width: 19px; height: 19px; }
+
+/* ===== 表格 / 其它细枝末节 ===== */
+#app footer, .footer p { color: #9AA0A6; font-size: 12px; }
+a { color: #1F2329; }
+
+/* ============================================================
+   v2 · 字体与字重强覆盖（build73）
+   styles.css 里 build66 的「全局细宋体」用 body,body * 以及一长串
+   类选择器写了 font-family / font-weight !important，优先级压过上面
+   只改 --font 变量的那条。这里用 :root:root 把优先级抬到 (0,2,1)，
+   彻底换回外壳那套系统无衬线，并把标题字重按工具的规格补回来。
+   ============================================================ */
+:root:root body,
+:root:root body *,
+:root:root body button,
+:root:root body input,
+:root:root body textarea,
+:root:root body select {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif !important;
+  letter-spacing: normal !important;
+}
+/* 标题：26px / 800，和外壳的一级标题同档 */
+:root:root body .hero h1,
+:root:root body .hero h2,
+:root:root body .hero-title {
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+:root:root body .hero p,
+:root:root body .hero-text p {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+  color: #6B7280 !important;
+}
+/* 小节标题 15/700、卡片标题 14/700 */
+:root:root body .section-head h3,
+:root:root body .section-head h3 * {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+:root:root body .subject-card h4,
+:root:root body .diff-card h4,
+:root:root body .card h4 {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+/* 说明文字 12–12.5 / 400 */
+:root:root body .subject-count,
+:root:root body .diff-desc,
+:root:root body .stat-label,
+:root:root body .start-summary,
+:root:root body .section-head p {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  color: #6B7280 !important;
+}
+/* 数字：等宽对齐、700 */
+:root:root body .stat-num,
+:root:root body .rc-num,
+:root:root body .score-num,
+:root:root body .bar-val {
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+:root:root body .stat-num small {
+  font-weight: 400 !important;
+}
+/* 顶栏：科目名 16/700，副标题 12/400 */
+:root:root body .topbar h1 {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+:root:root body .topbar p {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #8A9099 !important;
+}
+/* 按钮与正文 13–13.5 / 400–500 */
+:root:root body button,
+:root:root body .btn,
+:root:root body .pager-btn {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+}
+:root:root body .q-text,
+:root:root body .quiz-index,
+:root:root body .option,
+:root:root body .answer-status {
+  font-weight: 400 !important;
+  font-size: 13.5px !important;
+}
+:root:root body .q-text {
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+}
+
+/* ============================================================
+   v3 · 顶栏与内容宽度对齐外壳（build73）
+   外壳主区顶部是 52px 白色顶栏、内容最宽 1180、卡片 12 圆角细边；
+   练习页原来是一条 72px 带大图标和副标题的独立标题条，看着像另一个应用。
+   这里压成同一条 52px 白顶栏，标题 15/600、副标题收成 11px 灰字，宽度也对齐。
+   ============================================================ */
+:root:root body .topbar {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #EEF0F3 !important;
+  box-shadow: none !important;
+}
+:root:root body .topbar-inner {
+  height: 52px !important;
+  max-width: 1180px !important;
+  padding: 0 22px !important;
+}
+:root:root body .topbar-left { gap: 10px !important; }
+:root:root body .phy-mark {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+:root:root body .phy-mark svg { width: 16px !important; height: 16px !important; }
+:root:root body .brand h1 {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+:root:root body .brand p {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: #9AA0A6 !important;
+  line-height: 1.3 !important;
+  margin-top: 1px !important;
+}
+:root:root body .icon-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 9px !important;
+  border: 1px solid #E3E6EB !important;
+  background: #FFFFFF !important;
+  color: #4B5563 !important;
+}
+:root:root body .icon-btn:hover { background: #F7F8FA !important; }
+:root:root body #app { max-width: 1180px !important; }
+:root:root body main { padding-top: 22px !important; }
+/* 主视图里的面包屑型小标签，跟外壳的「全部科目」行对齐 */
+:root:root body .crumb,
+:root:root body .view-kicker {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  color: #8A9099 !important;
+}
+
+/* ============================================================
+   v4 · 关于页的学科图标（build74）
+   数学 / 物理 / 化学「关于本模块」中间那个 64px 方块一直是空的：
+   .about-logo 只写了尺寸和圆角，没有背景和前景色，图标继承深墨色
+   画在白底上，看着像一个黑符号贴在白方块里。
+   这里按各科渐变色补上底，图标转白，阴影去掉（工具页不做重投影）。
+   英语页的 .en-mark 自带绿色渐变，只把圆角与字色对齐。
+   ============================================================ */
+:root:root body .about-logo {
+  display: grid !important;
+  place-items: center !important;
+  background-image: var(--subj-grad, linear-gradient(135deg, #2563EB 0%, #60A5FA 100%)) !important;
+  background-color: transparent !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+:root:root body .about-logo svg,
+:root:root body .about-logo svg * {
+  stroke: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+:root:root body .about-logo.en-mark {
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  border-radius: 18px !important;
+  background-image: linear-gradient(135deg, #059669 0%, #34D399 100%) !important;
+  color: #FFFFFF !important;
+}

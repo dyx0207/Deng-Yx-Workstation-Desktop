@@ -26,7 +26,7 @@
   --shadow-lg: 0 2px 6px rgba(34,48,76,.06), 0 14px 34px rgba(34,48,76,.10);
   --radius: 14px;
   --radius-sm: 9px;
-  --font: "Microsoft YaHei", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --font: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,11 +69,11 @@ button { font-family: var(--font); cursor: pointer; }
 .back-nav:hover { transform: translateX(-2px); }
 .en-mark {
   display: grid; place-items: center;
-  background: linear-gradient(140deg, #2B5FA8 0%, #2F855A 60%, #1F7A5C 100%);
+  background: linear-gradient(135deg, #059669 0%, #34D399 100%);
   color: #fff;
   font-weight: 800;
   font-style: italic;
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
   line-height: 1;
   position: relative;
   overflow: hidden;
@@ -1024,3 +1024,27 @@ button { font-family: var(--font); cursor: pointer; }
 /* 开始练习：按钮呼吸光影 */
 .start-bar .btn-primary { animation: zkBreath 3.6s ease-in-out infinite; }
 .start-bar .btn-primary:hover { animation-play-state: paused; }
+
+/* ============================================================
+   全局细体（build66）：全部文字改用系统自带细宋体 SimSun，字重统一 400
+   不外链任何网络字体；标题与按钮同用宋体 400，避免整页发飘
+   ============================================================ */
+body, body * {
+  font-family: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif !important;
+  font-weight: 400 !important;
+}
+.brand h1, .brand p,
+.stat-num, .stat-num small,
+.section-head h3, .section-head h3 *, 
+.subject-card h4, .diff-card h4,
+.result-head h3, .result-section > h4,
+.train-plan h3, .stage-result h4, .chart-block h4,
+.about-card h2, .modal-head h3,
+.report-card .rc-num, .score-num,
+.quiz-index, .quiz-progress-text, .q-text, .detail-q, .mistake-q,
+.start-summary, .start-bar .btn, button, .btn,
+.detail-tag, .mastery-chip, .ans-row .your-ans, .ans-row .right-ans,
+.cause-find .cf-label, .explain-box .ex-label, .bar-val, .weak-item .wk-name {
+  font-family: "SimSun", "宋体", "NSimSun", "新宋体", "Songti SC", "STSong", "Noto Serif CJK SC", serif !important;
+  font-weight: 400 !important;
+}
