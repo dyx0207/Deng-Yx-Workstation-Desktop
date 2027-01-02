@@ -8,6 +8,7 @@ const { app, BrowserWindow, Menu, shell, ipcMain, net } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
+const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { startServer } = require("./server");
 
@@ -153,6 +154,12 @@ function createMenu() {
    ============================================================ */
 const UPD_REPO = "dyx0207/Deng-Yx-Workstation-Desktop";
 const UPD_UA = "Deng-Yx-Workstation-Updater";
+/**
+ * 下载加速镜像：GitHub 自家存储节点在国内经常只有 0.03 MB/s，
+ * 这几条公共镜像会把请求转发过去，实测单段就快好几倍。
+ * 下载完一定用官方 sha256 摘要校验，镜像给的东西不对就直接丢弃。
+ */
+const UPD_MIRRORS = ["https://gh-proxy.com/", "https://ghproxy.net/"];
 const UPD_TMP = path.join(app.getPath("temp"), "deng-yx-update");
 const RECORD_FILES = ["做题记录.txt", "做题记录_备份.json"];
 const AUX_FILES = ["app-preload.js", "dialog.html", "dialog-preload.js"];
@@ -267,13 +274,100 @@ function probeRemote(url) {
   });
 }
 
-/** 下载一个分段（断线最多重试 3 次） */
-function fetchSegment(url, dest, start, end, onBytes) {
+/**
+ * 试下一个源前 256KB 的实际速度（MB/s），失败返回 0。
+ * 走 Chromium 网络栈：用系统证书库和系统代理，装过抓包/杀软证书或开着代理的机器也能正常下载。
+ */
+function speedProbe(url) {
+  return new Promise((resolve) => {
+    let req;
+    try {
+      req = net.request({ method: "GET", url: url, redirect: "follow" });
+    } catch (e) {
+      return resolve(0);
+    }
+    req.setHeader("User-Agent", UPD_UA);
+    req.setHeader("Range", "bytes=0-262143");
+    req.setHeader("Accept-Encoding", "identity");
+    let settled = false;
+    const fin = (v) => {
+      if (settled) return;
+      settled = true;
+      try { req.abort(); } catch (e) {}
+      resolve(v);
+    };
+    const t0 = Date.now();
+    let got = 0;
+    const timer = setTimeout(() => fin(0), 14000);
+    req.on("response", (res) => {
+      if (res.statusCode !== 200 && res.statusCode !== 206) {
+        clearTimeout(timer);
+        try { res.resume(); } catch (e) {}
+        return fin(0);
+      }
+      res.on("data", (c) => {
+        got += c.length;
+        if (got >= 262144) {
+          clearTimeout(timer);
+          fin(got / 1048576 / Math.max((Date.now() - t0) / 1000, 0.05));
+        }
+      });
+      res.on("end", () => { clearTimeout(timer); fin(got / 1048576 / Math.max((Date.now() - t0) / 1000, 0.05)); });
+      res.on("error", () => { clearTimeout(timer); fin(0); });
+    });
+    req.on("error", () => { clearTimeout(timer); fin(0); });
+    req.end();
+  });
+}
+
+/** 把直连与各镜像一起测一遍，只留下速度够接近的源，按快慢排序 */
+async function pickEndpoints(url) {
+  const list = [url].concat(UPD_MIRRORS.map((m) => m + url));
+  const scored = await Promise.all(list.map((u) => speedProbe(u).then((v) => ({ url: u, speed: v }))));
+  const ok = scored.filter((s) => s.speed > 0).sort((a, b) => b.speed - a.speed);
+  if (!ok.length) return [url];
+  // 明显偏慢的源不参与分流，否则会把整条下载拖成最慢那个
+  const best = ok[0].speed;
+  const keep = ok.filter((s) => s.speed >= best * 0.35);
+  return keep.map((s) => s.url);
+}
+
+/** 算文件的 sha256（校验安装包没被镜像动过手脚） */
+function sha256File(file) {
   return new Promise((resolve, reject) => {
-    const total = end - start + 1;
-    let tries = 0;
+    const h = crypto.createHash("sha256");
+    const rs = fs.createReadStream(file);
+    rs.on("data", (c) => h.update(c));
+    rs.on("error", reject);
+    rs.on("end", () => resolve(h.digest("hex")));
+  });
+}
+
+/**
+ * 下载一个分段。出错就换下一个端点重试（直连挂了走镜像），最多 5 次；
+ * 换端点时会先把这一段已经收下的字节从进度里退掉，进度条不会虚高。
+ */
+function fetchSegment(urls, dest, start, end, onBytes, startIndex) {
+  const total = end - start + 1;
+  const list = Array.isArray(urls) ? urls : [urls];
+  let tries = 0;
+  return new Promise((resolve, reject) => {
     const attempt = () => {
       tries += 1;
+      const url = list[((startIndex || 0) + tries - 1) % list.length];
+      let settled = false;
+      let got = 0;
+      let cur = null;
+      let ws = null;
+      const retry = (msg) => {
+        if (settled) return;
+        settled = true;
+        try { if (cur) cur.destroy(); } catch (e) {}
+        try { if (ws) ws.destroy(); } catch (e) {}
+        if (got) { try { onBytes(-got); } catch (e) {} }
+        if (tries >= 5) return reject(new Error(msg || "下载中断"));
+        setTimeout(attempt, 300 * tries);
+      };
       let req;
       try {
         req = net.request({ method: "GET", url: url, redirect: "follow" });
@@ -283,30 +377,21 @@ function fetchSegment(url, dest, start, end, onBytes) {
       req.setHeader("User-Agent", UPD_UA);
       req.setHeader("Range", "bytes=" + start + "-" + end);
       req.setHeader("Accept-Encoding", "identity");
-      const ws = fs.createWriteStream(dest, { flags: "r+", start: start });
-      let got = 0;
-      let settled = false;
-      const retry = (msg) => {
-        if (settled) return;
-        settled = true;
-        try { req.abort(); } catch (e) {}
-        try { ws.destroy(); } catch (e) {}
-        if (got) { try { onBytes(-got); } catch (e) {} }
-        if (tries >= 3) return reject(new Error(msg || "下载中断"));
-        setTimeout(attempt, 400 * tries);
-      };
+      cur = req;
+      ws = fs.createWriteStream(dest, { flags: "r+", start: start });
+      ws.on("error", (e) => retry(e && e.message ? e.message : "写文件失败"));
       ws.on("finish", () => {
         if (settled) return;
         if (got !== total) return retry("分段数据不完整");
         settled = true;
         resolve();
       });
-      ws.on("error", (e) => retry(e && e.message ? e.message : "写文件失败"));
       req.on("response", (res) => {
         if (res.statusCode !== 206) {
           try { res.resume(); } catch (e) {}
-          return retry("服务器不支持分段下载（" + res.statusCode + "）");
+          return retry("这个下载源不支持分段（" + res.statusCode + "）");
         }
+        cur = res;
         res.on("data", (c) => {
           got += c.length;
           try { onBytes(c.length); } catch (e) {}
@@ -322,22 +407,37 @@ function fetchSegment(url, dest, start, end, onBytes) {
 }
 
 /**
- * 多段并发下载安装包：把文件切成若干段同时下，显著快于单连接。
- * 服务器不支持分段时退回原来的单连接下载。
+ * 多段并发 + 多源择优下载安装包。
+ * 先用 256KB 试跑给「直连」和几个镜像排序，挑最快的当主轴，32 段同时拉；
+ * 某段失败就换下一个源重试。下完拿官方 sha256 校验，不一致直接删掉重来。
  */
-async function downloadFileFast(url, dest, onPct) {
+async function downloadFileFast(url, dest, onPct, expectSha) {
   const size = await probeRemote(url);
-  if (!size) return downloadFile(url, dest, onPct);
-  // 大文件切 16 段并发：本机实测约 0.03 MB/s（单连接）→ 0.11 MB/s（16 段），再往上加段数不再变快
-  const SEG = size > 24 * 1024 * 1024 ? 16 : size > 6 * 1024 * 1024 ? 6 : 1;
-  if (SEG <= 1) return downloadFile(url, dest, onPct);
+  const SEG = !size ? 1 : size > 24 * 1024 * 1024 ? 32 : size > 6 * 1024 * 1024 ? 8 : 1;
+
+  if (SEG <= 1) {
+    // 拿不到大小或文件很小：退回单连接（Chromium 网络栈，代理/证书兼容性最好）
+    await downloadFile(url, dest, onPct);
+    if (expectSha) {
+      const h = await sha256File(dest);
+      if (String(h).toLowerCase() !== String(expectSha).toLowerCase()) {
+        try { fs.unlinkSync(dest); } catch (e) {}
+        throw new Error("安装包校验没通过（sha256 不一致），已删除，请重试");
+      }
+    }
+    return { size: 0, segments: 1, endpoints: 1 };
+  }
+
   try {
     const fd = fs.openSync(dest, "w");
     fs.ftruncateSync(fd, size);
     fs.closeSync(fd);
   } catch (e) {
-    return downloadFile(url, dest, onPct);
+    await downloadFile(url, dest, onPct);
+    return { size: 0, segments: 1, endpoints: 1 };
   }
+
+  const endpoints = await pickEndpoints(url);
 
   let got = 0;
   let lastAt = Date.now();
@@ -358,16 +458,26 @@ async function downloadFileFast(url, dest, onPct) {
   for (let i = 0; i < SEG; i++) {
     const start = i * base;
     const end = i === SEG - 1 ? size - 1 : start + base - 1;
-    jobs.push(fetchSegment(url, dest, start, end, onBytes));
+    jobs.push(fetchSegment(endpoints, dest, start, end, onBytes, i % endpoints.length));
   }
   try {
     await Promise.all(jobs);
   } catch (e) {
     try { fs.unlinkSync(dest); } catch (e2) {}
-    return downloadFile(url, dest, onPct);
+    await downloadFile(url, dest, onPct);
+    return { size: 0, segments: 1, endpoints: endpoints.length };
   }
+
   try { onPct(100, size, size, 0); } catch (e) {}
-  return { size: size, segments: SEG };
+
+  if (expectSha) {
+    const h = await sha256File(dest);
+    if (String(h).toLowerCase() !== String(expectSha).toLowerCase()) {
+      try { fs.unlinkSync(dest); } catch (e) {}
+      throw new Error("安装包校验没通过（sha256 不一致），已删除，请重试");
+    }
+  }
+  return { size: size, segments: SEG, endpoints: endpoints.length };
 }
 
 /** 已下载好的安装包路径（记住上一次成功下载的那个） */
@@ -391,6 +501,7 @@ async function checkForUpdate() {
       hasUpdate: verCompare(latest, current) > 0,
       assetName: asset ? asset.name : "",
       assetUrl: asset ? asset.browser_download_url : "",
+      assetSha: asset ? String(asset.digest || "").replace(/^sha256:/i, "") : "",
       size: asset ? asset.size : 0,
       notes: String(rel.body || "").slice(0, 1200),
       pageUrl: rel.html_url || "https://github.com/" + UPD_REPO + "/releases/latest"
@@ -418,7 +529,7 @@ async function downloadUpdate() {
       }
     } catch (e) {}
   };
-  await downloadFileFast(info.assetUrl, dest, push);
+  await downloadFileFast(info.assetUrl, dest, push, info.assetSha);
   push(100);
   pendingInstaller = dest;
   return { ok: true, file: dest, latest: info.latest, current: info.current };
